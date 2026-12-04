@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/CaptureShareExtension-primary.dia",
+    "emit-module-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/CaptureShareExtension-primary-emit-module.d",
+    "emit-module-diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/CaptureShareExtension-primary-emit-module.dia",
+    "pch" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/CaptureShareExtension-primary-Bridging-header.pch",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/CaptureShareExtension-primary.swiftdeps"
+  },
+  "/home/joshuawarren/src/omaspool-ios/Sources/CaptureShareExtension/ShareViewController.swift" : {
+    "const-values" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.d",
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.dia",
+    "index-unit-output-path" : "/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.o",
+    "llvm-bc" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.bc",
+    "object" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureShareExtension-t.build/Objects-normal/x86_64/ShareViewController~partial.swiftmodule"
+  }
+}

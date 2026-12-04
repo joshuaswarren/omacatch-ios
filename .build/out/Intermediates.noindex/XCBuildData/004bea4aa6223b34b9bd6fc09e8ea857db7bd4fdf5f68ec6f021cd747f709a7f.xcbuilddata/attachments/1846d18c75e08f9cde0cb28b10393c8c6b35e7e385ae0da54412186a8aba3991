@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets-primary.dia",
+    "emit-module-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets-primary-emit-module.d",
+    "emit-module-diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets-primary-emit-module.dia",
+    "pch" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets-primary-Bridging-header.pch",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets-primary.swiftdeps"
+  },
+  "/home/joshuawarren/src/omaspool-ios/Sources/CaptureWidgets/CaptureWidgets.swift" : {
+    "const-values" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.d",
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.dia",
+    "index-unit-output-path" : "/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.o",
+    "llvm-bc" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.bc",
+    "object" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/CaptureWidgets-t.build/Objects-normal/x86_64/CaptureWidgets~partial.swiftmodule"
+  }
+}
