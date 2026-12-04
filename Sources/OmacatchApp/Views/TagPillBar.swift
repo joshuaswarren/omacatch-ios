@@ -38,6 +38,7 @@ struct TagPillBar: View {
                         add()
                     }
                 }
+                #if os(macOS)
                 .onExitCommand {
                     if draft.isEmpty && !tags.isEmpty {
                         let last = tags.last!
@@ -45,6 +46,7 @@ struct TagPillBar: View {
                         reload()
                     }
                 }
+                #endif
         }
         .onAppear { reload() }
     }
