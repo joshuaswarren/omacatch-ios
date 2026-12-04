@@ -1,9 +1,5 @@
 import Foundation
-#if canImport(SQLite3)
-import SQLite3
-#else
 import CSQLite
-#endif
 
 /// The desktop Omacatch sync contract, byte-compatible (desktop
 /// src/omacatch/sync.py + Store.export_bundle):

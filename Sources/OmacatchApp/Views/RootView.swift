@@ -1,6 +1,8 @@
+#if canImport(SwiftUI)
 import SwiftUI
 import OmacatchCore
 
+#if canImport(SwiftUI)
 /// The root switcher: the capture editor is the landing surface; the lists
 /// (inbox / flagged / archive / trash), tags, search, and history sit one
 /// gesture away but never block the hero flow.
@@ -216,3 +218,6 @@ struct HistoryView: View {
         entries = (try? store.revisions(of: noteID ?? "")) ?? []
     }
 }
+
+#endif
+#endif

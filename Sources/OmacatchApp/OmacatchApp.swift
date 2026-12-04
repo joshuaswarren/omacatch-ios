@@ -1,4 +1,6 @@
+#if canImport(SwiftUI)
 import SwiftUI
+#if canImport(SwiftUI)
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -195,3 +197,6 @@ final class DerivedDataCoalescer: @unchecked Sendable {
         }
     }
 }
+
+#endif
+#endif

@@ -1,6 +1,8 @@
+#if canImport(SwiftUI)
 import SwiftUI
 import OmacatchCore
 
+#if canImport(SwiftUI)
 /// The quick switcher: one modal across notes, tags, workspaces, and
 /// actions. Results rank prefix matches first, then substring matches.
 struct QuickSwitcher: View {
@@ -142,3 +144,6 @@ private extension Array where Element == (id: String, name: String, spec: String
         return rankNamed(self, query: query, name: { $0.name })
     }
 }
+
+#endif
+#endif

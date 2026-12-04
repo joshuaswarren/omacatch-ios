@@ -5,7 +5,7 @@
     <key>CFBundleDisplayName</key>
     <string>Omacatch</string>
     <key>CFBundleIdentifier</key>
-    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <string>co.joshuaswarren.omacatch</string>
     <key>CFBundleShortVersionString</key>
     <string>0.1.0</string>
     <key>CFBundleVersion</key>
