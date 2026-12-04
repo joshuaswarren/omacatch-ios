@@ -58,19 +58,27 @@ final class SearchIndexTests: XCTestCase {
     }
 
     func testTenThousandNotesQueryStaysUnderFiveMs() {
-        // 10k notes, ~40 words each — a realistic note corpus.
+        // 10k notes, each a few hundred characters: four discriminating
+        // word<digits> tokens plus realistic filler. The filler matters —
+        // the naive scan the index replaces costs ~per-byte, so a corpus
+        // of 24-character stubs would flatter it.
         let words = ["alpha", "bravo", "charlie", "delta", "echo",
                      "fox", "gold", "hotel", "india", "juliet"]
+        let filler = "lorem ipsum dolor sit amet consectetur adipiscing "
+            + "elit sed do eiusmod tempor incididunt ut labore et dolore "
+            + "magna aliqua enim ad minim veniam quis nostrud exercitation "
+            + "ullamco laboris nisi aliquip commodo consequat "
         var rows: [(id: String, content: String, modified: Double)] = []
         rows.reserveCapacity(10_000)
         for i in 0..<10_000 {
             var text = ""
-            // Four word<digits> tokens per note: n97 reads
+            // n97's discriminating tokens read
             // "hotel0 india1 juliet2 alpha3".
             for j in 0..<4 {
                 text += words[(i + j) % words.count]
                     + String((i + j) % 97) + " "
             }
+            text += filler
             rows.append(("n\(i)", text, Double(i)))
         }
         let idx = index(rows)
