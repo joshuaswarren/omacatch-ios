@@ -204,9 +204,14 @@ final class CaptureSession: ObservableObject {
         self.coalescer = coalescer
         // New Note After: reuse the last open note inside the window,
         // fresh note after the timeout (or when it never closes).
-        if let lastOpen,
-           let timeout = settings.newNoteAfterSeconds,
-           Date().timeIntervalSince1970 - lastOpen.modified <= timeout {
+        // Never (nil timeout) always reuses the last open note.
+        let withinWindow: Bool
+        if let timeout = settings.newNoteAfterSeconds {
+            withinWindow = Date().timeIntervalSince1970 - lastOpen.modified <= timeout
+        } else {
+            withinWindow = true
+        }
+        if let lastOpen, withinWindow {
             self.noteID = lastOpen.id
             self.content = lastOpen.content
             return

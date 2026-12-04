@@ -89,11 +89,11 @@ extension NoteStore {
             + "AND NOT EXISTS (SELECT 1 FROM revisions r WHERE r.note_id=n.id) "
             + "AND NOT EXISTS (SELECT 1 FROM note_tags nt WHERE nt.note_id=n.id) "
             + "AND n.synced_at IS NULL",
-            [.double(cutoff)]) { row in (row.text(0), row.double(1)) }
-        for (id, _) in rows {
+            [.double(cutoff)]) { row in (row.text(0)) }
+        for id in rows {
             try bindExec("DELETE FROM notes WHERE id=?", [.text(id)])
             try bindExec("DELETE FROM fts WHERE note_id=?", [.text(id)])
         }
-        return rows.map { $0.0 }
+        return rows
     }
 }

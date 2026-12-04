@@ -168,7 +168,7 @@ struct SettingsView: View {
                 SecureField("Bearer token", text: $bearerToken)
                 TextField("Token file path (optional)", text: $tokenPath)
                     .autocorrectionDisabled()
-                Text("Paste the token here or point at a file; the file wins when both are set.")
+                Text("Paste the token here (wins) or point at a token file.")
                     .font(.caption2).foregroundColor(.secondary)
             }
         }

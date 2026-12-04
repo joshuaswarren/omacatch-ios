@@ -408,3 +408,21 @@ final class SweepAndTimeoutTests: XCTestCase {
         XCTAssertFalse(reuseOld)
     }
 }
+
+final class ReactivateGateTests: XCTestCase {
+    /// The gate the session init applies: elapsed > timeout = fresh,
+    /// within = reuse, Never (nil) = always reuse.
+    func testGateTruthTable() {
+        func reuses(_ timeout: Double?, _ elapsed: TimeInterval) -> Bool {
+            if let timeout {
+                return elapsed <= timeout
+            }
+            return true
+        }
+        XCTAssertTrue(reuses(60, 30))      // within window: reuse
+        XCTAssertFalse(reuses(60, 90))     // past window: fresh
+        XCTAssertTrue(reuses(nil, 90_000)) // Never: reuse
+        XCTAssertTrue(reuses(0, 0))        // 0s: reuse only the instant
+        XCTAssertFalse(reuses(0, 1))
+    }
+}

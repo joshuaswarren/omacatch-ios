@@ -145,6 +145,12 @@ public final class LiveSync: @unchecked Sendable {
                 throw SyncError.badPayload("not a bundle")
             }
             let summary = try conn.merge(merged, now: Date())
+            // Stamp the pushed notes: they are now on the server, so a
+            // local sweep of their empty placeholders cannot resurrect
+            // from a re-push.
+            try conn.exec("UPDATE notes SET synced_at="
+                + String(Date().timeIntervalSince1970)
+                + " WHERE synced_at IS NULL")
             notify(.ok(Date()))
             _ = (summary.created, summary.updated, summary.conflicted)
         } catch let error as SyncError {

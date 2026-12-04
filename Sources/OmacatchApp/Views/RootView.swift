@@ -219,6 +219,7 @@ struct CaptureEditorView: View {
                         get: { session.content },
                         set: { newContent in
                             session.content = newContent
+                            model.retainLastOpen()
                             model.liveSync?.schedulePush()
                         }))
                         .overlay(alignment: .bottom) {
