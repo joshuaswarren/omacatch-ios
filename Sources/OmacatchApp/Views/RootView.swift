@@ -10,6 +10,7 @@ typealias RootPane = RootView.Pane
 
 /// The tab bar hides only while the capture editor actually holds focus.
 enum KeyboardHider {
+    @MainActor
     static func isTyping(_ session: CaptureSession?) -> Visibility {
         // Keyboard up = the tab bar hides (the editor owns the screen).
         #if os(iOS)
