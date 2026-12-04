@@ -105,6 +105,7 @@ struct QuickSwitcher: View {
     }
 
     /// Prefix matches first, then substring matches, empty query shows all.
+    /// Prefix matches first, then substring matches, empty query shows all.
     private func ranked(_ items: [String], query: String) -> [String] {
         let q = query.lowercased()
         if q.isEmpty { return items }
@@ -114,10 +115,6 @@ struct QuickSwitcher: View {
         }
         return prefix + contains
     }
-
-                               query: q).prefix(5))
-    }
-}
 
 private extension Array where Element == Workspace {
     func ranked(by query: String) -> [Workspace] {
