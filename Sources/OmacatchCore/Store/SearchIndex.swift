@@ -143,9 +143,10 @@ public final class NoteSearchIndex: @unchecked Sendable {
                 .filter { $0.value.contains(needle) }
                 .map { $0.key })
         }
-        let ranked = ids.sorted {
-            (modified[$0] ?? 0) > (modified[$1] ?? 0)
-        }
-        return Array(ranked.prefix(limit))
+        // Rank newest-first: resolve each id's stamp ONCE (a dictionary
+        // lookup inside the comparator would cost O(n log n) lookups).
+        let ranked = ids.map { (id: $0, m: modified[$0] ?? 0) }
+            .sorted { $0.m > $1.m }
+        return ranked.prefix(limit).map { $0.id }
     }
 }
