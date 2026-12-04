@@ -90,10 +90,9 @@ struct QuickSwitcher: View {
 
     private func reload(_ raw: String) {
         let q = raw.trimmingCharacters(in: .whitespaces)
-        notes = (try? store.search(q.isEmpty ? " " : q).prefix(5))
+        notes = (try? store.search(q).prefix(5))
             .map(Array.init) ?? []
-        let allTags = tagsAll()
-        tags = ranked(allTags, query: q)
+        tags = ranked(tagsAll(), query: q)
         let ws = (try? store.workspaces()) ?? []
         workspaces = ws.ranked(by: q)
         let acts = (try? store.actions()) ?? []
@@ -105,7 +104,6 @@ struct QuickSwitcher: View {
     }
 
     /// Prefix matches first, then substring matches, empty query shows all.
-    /// Prefix matches first, then substring matches, empty query shows all.
     private func ranked(_ items: [String], query: String) -> [String] {
         let q = query.lowercased()
         if q.isEmpty { return items }
@@ -115,6 +113,7 @@ struct QuickSwitcher: View {
         }
         return prefix + contains
     }
+}
 
 private extension Array where Element == Workspace {
     func ranked(by query: String) -> [Workspace] {
