@@ -31,6 +31,8 @@ final class AppModel: ObservableObject {
     @Published var searchSeed = ""
     /// Set when a URL command lands; RootView reacts (pane switch).
     @Published var requestedPane: RootPane?
+    /// The tag sheet over the capture editor (keyboard-up flow).
+    @Published var tagSheet = false
     @Published var tagFilter: String?
     @Published var workspaceFilter: WorkspaceFilter?
     /// Coalescer handle for derived data; content never waits on it.
@@ -95,6 +97,11 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Drop the keyboard: the editor observes this flag.
+    func collapseKeyboard() {
+        capture?.keyboardUp = false
+    }
+
     /// Run an action against the current capture note.
     func run(actionID: String) {
         openCapture()
@@ -130,6 +137,9 @@ final class CaptureSession: ObservableObject {
     let store: NoteStore?
     let coalescer: DerivedDataCoalescer?
     @Published var noteID: String
+    /// Mirrors the editor's focus state; drives the tab-bar hide and the
+    /// collapse command.
+    @Published var keyboardUp = false
     @Published var content: String {
         didSet {
             guard let store else { return }
