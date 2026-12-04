@@ -60,6 +60,12 @@ final class AppModel: ObservableObject {
         }
         if capture == nil, let store {
             settings = NoteStore.loadSettings(path: store.path)
+            // A bundled sync-bootstrap.json provisions URL + token with
+            // zero typing; gitignored so secrets never land in git.
+            if SyncBootstrap.applyBundled(storePath: store.path,
+                                          bundle: .module) {
+                settings = NoteStore.loadSettings(path: store.path)
+            }
             // Empty-note sweep on foreground: never accumulate empties.
             _ = try? store.sweepEmptyNotes()
             // Populate lastOpen from the store's last-modified note: the
