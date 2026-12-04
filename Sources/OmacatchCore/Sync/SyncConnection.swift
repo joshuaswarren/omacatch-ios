@@ -1,9 +1,5 @@
 import Foundation
-#if canImport(SQLite3)
-import SQLite3
-#else
 import CSQLite
-#endif
 
 /// A dedicated WAL SQLite connection for background sync, isolated from
 /// the editor's connection: SyncBundle.merge holds BEGIN IMMEDIATE while
