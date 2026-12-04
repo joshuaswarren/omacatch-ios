@@ -32,7 +32,7 @@ public final class NoteStore {
         case trash = 2
     }
 
-    public struct Note: Equatable, Sendable {
+    public struct Note: Equatable, Sendable, Identifiable {
         public var id: String
         public var content: String
         public var flagged: Bool

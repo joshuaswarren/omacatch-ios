@@ -33,7 +33,7 @@ struct SingleCaptureView: View {
 
 struct CaptureWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "CaptureWidget", provider: CaptureProvider()) {
+        StaticConfiguration(kind: "CaptureWidget", provider: CaptureProvider()) { _ in
             SingleCaptureView()
         }
         .configurationDisplayName("Capture")
