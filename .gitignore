@@ -3,3 +3,7 @@
 *.ipa
 *.xcodeproj/xcuserdata/
 .DS_Store
+xtool/.xtool-tmp/
+xtool/*.app/
+xtool/*.ipa
+xtool/ship-signing/

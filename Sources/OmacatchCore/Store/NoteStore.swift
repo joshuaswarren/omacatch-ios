@@ -1,9 +1,5 @@
 import Foundation
-#if canImport(SQLite3)
-import SQLite3
-#else
 import CSQLite
-#endif
 
 /// The Omacatch store: one SQLite database in WAL mode with synchronous=FULL.
 /// The defining contract: every keystroke commit is durable before the
