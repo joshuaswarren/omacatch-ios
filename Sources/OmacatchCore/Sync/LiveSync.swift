@@ -33,7 +33,10 @@ public final class LiveSync: @unchecked Sendable {
         case failed(String)
     }
 
-    private let store: NoteStore
+    /// The dedicated background connection: SyncBundle.merge holds BEGIN
+    /// IMMEDIATE here, so the editor's per-keystroke commits on its own
+    /// handle never contend (busy_timeout on both sides makes waits polite).
+    private let conn: SyncConnection
     private let config: Config
     private let queue = DispatchQueue(label: "omacatch.livesync")
     private var pushTimer: DispatchWorkItem?
@@ -41,8 +44,8 @@ public final class LiveSync: @unchecked Sendable {
     public private(set) var lastETag: String?
     public var onState: ((SyncState) -> Void)?
 
-    public init(store: NoteStore, config: Config) {
-        self.store = store
+    public init(storePath: String, config: Config) throws {
+        self.conn = try SyncConnection(path: storePath)
         self.config = config
     }
 
@@ -81,6 +84,14 @@ public final class LiveSync: @unchecked Sendable {
         pushPull()
     }
 
+    /// Every state callback lands on the main queue (the badge publishes
+    /// from there).
+    private func notify(_ state: SyncState) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onState?(state)
+        }
+    }
+
     private func pushPull() {
         Task { [weak self] in
             await self?.pushPullAsync()
@@ -88,12 +99,12 @@ public final class LiveSync: @unchecked Sendable {
     }
 
     private func pushPullAsync() async {
-        onState?(.syncing)
+        notify(.syncing)
         do {
             let token = try String(contentsOfFile: config.tokenPath,
                                    encoding: .utf8)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            let bundle = try SyncBundle.export(store)
+            let bundle = try conn.exportBundle()
             var req = URLRequest(url: config.serverURL
                 .appendingPathComponent("v1/sync"))
             req.httpMethod = "POST"
@@ -108,8 +119,10 @@ public final class LiveSync: @unchecked Sendable {
                 throw SyncError.offline("no response")
             }
             guard http.statusCode == 200 else {
-                onState?(.failed("HTTP \(http.statusCode)"))
-                throw SyncError.http(http.statusCode, "")
+                // Report once here; the catch arms below stay for the
+                // thrown-path errors only.
+                notify(.failed("HTTP \(http.statusCode)"))
+                return
             }
             lastETag = (http.allHeaderFields["ETag"] as? String)
                 ?? (http.value(forHTTPHeaderField: "Etag"))
@@ -117,10 +130,8 @@ public final class LiveSync: @unchecked Sendable {
                 with: data) as? [String: Any] else {
                 throw SyncError.badPayload("not a bundle")
             }
-            let summary = try SyncBundle.merge(merged, into: store)
-            DispatchQueue.main.async { [weak self] in
-                self?.onState?(.ok(Date()))
-            }
+            let summary = try conn.merge(merged, now: Date())
+            notify(.ok(Date()))
             _ = (summary.created, summary.updated, summary.conflicted)
         } catch let error as SyncError {
             // 304 handling: URLSession throws nothing; the server answers

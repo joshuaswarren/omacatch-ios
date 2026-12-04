@@ -9,7 +9,7 @@ struct SettingsEntry: View {
     var body: some View {
         Group {
             if let store = model.store {
-                SettingsView(store: store)
+                SettingsView(store: store, onSaved: { model.restartSync() })
             } else {
                 Text("Store unavailable")
             }

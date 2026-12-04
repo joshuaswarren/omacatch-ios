@@ -9,6 +9,7 @@ import OmacatchCore
 @main
 struct OmacatchApp: App {
     @StateObject private var model = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,11 @@ struct OmacatchApp: App {
             // keystroke. No home screen stops the capture.
             RootView(model: model)
                 .onAppear { model.openCapture() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active {
+                        model.reactivate()   // New-Note-After on foreground
+                    }
+                }
                 .onOpenURL { url in
                     model.handle(url: url)
                 }
@@ -34,6 +40,9 @@ final class AppModel: ObservableObject {
     /// The tag sheet over the capture editor (keyboard-up flow).
     @Published var tagSheet = false
     @Published var syncBadge = SyncBadge()
+    @Published var settings = AppSettings()
+    /// The last open note, kept for the New-Note-After reuse.
+    var lastOpen: (id: String, content: String, modified: TimeInterval)?
     var liveSync: LiveSync?
     @Published var tagFilter: String?
     @Published var workspaceFilter: WorkspaceFilter?
@@ -50,21 +59,38 @@ final class AppModel: ObservableObject {
             }
         }
         if capture == nil, let store {
-            let settings = NoteStore.loadSettings(path: store.path)
+            settings = AppSettings.loadSettings(path: store.path)
             // Empty-note sweep on foreground: never accumulate empties.
             _ = try? store.sweepEmptyNotes()
             capture = CaptureSession(store: store, coalescer: coalescer,
-                                     settings: settings)
-            if let urlString = settings.syncServerURL,
-               let url = URL(string: urlString), let tp = settings.syncTokenPath {
-                let sync = LiveSync(store: store,
-                                    config: .init(serverURL: url,
-                                                  tokenPath: tp))
-                syncBadge.bind(sync)
-                sync.start()
-                liveSync = sync
-            }
+                                     settings: settings,
+                                     lastOpen: lastOpen)
+            restartSync()
         }
+    }
+
+    /// (Re)configure the sync engine from the current settings. Called on
+    /// launch and whenever the settings screen saves.
+    func restartSync() {
+        liveSync?.stop()
+        liveSync = nil
+        guard let store, let urlString = settings.syncServerURL,
+              let url = URL(string: urlString),
+              let tp = settings.syncTokenPath else { return }
+        guard let sync = try? LiveSync(storePath: store.path,
+                                       config: .init(serverURL: url,
+                                                     tokenPath: tp)) else {
+            return
+        }
+        syncBadge.bind(sync)
+        sync.start()
+        liveSync = sync
+    }
+
+    /// New-Note-After evaluation on foreground return (#8996): same open
+    /// path as launch, reusing the retained lastOpen note.
+    func reactivate() {
+        openCapture()
     }
 
     /// omacatch:// commands. Every parameter is data applied through the

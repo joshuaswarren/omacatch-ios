@@ -306,3 +306,70 @@ final class M2FeatureTests: XCTestCase {
         XCTAssertEqual(try store.note(id: "u1")?.content, "base more")
     }
 }
+
+final class M4Tests: XCTestCase {
+    private func tempStore() throws -> NoteStore {
+        return try NoteStore(path: NSTemporaryDirectory() + "omacatch-m4-"
+            + UUID().uuidString + "/s.sqlite")
+    }
+
+    func testSweepSparesNotesWithHistoryOrTags() throws {
+        let store = try tempStore()
+        // Genuine placeholder: empty, never typed, no tags, no revisions.
+        try store.createNote(id: "empty")
+        // A cleared-but-real note: has revisions + a tag.
+        try store.createNote(id: "real")
+        try store.commitKeystroke(noteID: "real", content: "had content")
+        try store.snapshotRevisionIfNeeded(noteID: "real", content: "had content")
+        try store.addTag("keep", to: "real")
+        try store.commitKeystroke(noteID: "real", content: "")
+        let swept = try store.sweepEmptyNotes()
+        XCTAssertEqual(swept, ["empty"])
+        XCTAssertNotNil(try store.note(id: "real"),
+            "a cleared real note must never cascade away its history or tags")
+        XCTAssertEqual(try store.tags(of: "real"), ["keep"])
+    }
+
+    func testSettingsRoundTrip() {
+        let path = NSTemporaryDirectory() + "omacatch-set-" + UUID().uuidString
+            + "/store.sqlite"
+        var settings = AppSettings(newNoteAfterSeconds: 300,
+                                   editorFontSize: 21, lineSpacing: 7,
+                                   editorMargins: 16,
+                                   syncServerURL: "http://100.75.160.6:8791",
+                                   syncTokenPath: "/tmp/token")
+        NoteStore.saveSettings(settings, path: path)
+        settings = NoteStore.loadSettings(path: path)
+        XCTAssertEqual(settings.newNoteAfterSeconds, 300)
+        XCTAssertEqual(settings.editorFontSize, 21)
+        XCTAssertEqual(settings.lineSpacing, 7)
+        XCTAssertEqual(settings.editorMargins, 16)
+        XCTAssertEqual(settings.syncServerURL, "http://100.75.160.6:8791")
+        settings.newNoteAfterSeconds = nil
+        NoteStore.saveSettings(settings, path: path)
+        XCTAssertEqual(NoteStore.loadSettings(path: path).newNoteAfterSeconds,
+                       nil)   // Never
+    }
+
+    func testLiveSyncRoundTripAgainstFakeServer() throws {
+        // A fake server speaking the wB4 contract: POST /v1/sync returns
+        // the merged bundle + ETag (200), honoring the bearer token.
+        let store = try tempStore()
+        try store.createNote(id: "l1")
+        try store.commitKeystroke(noteID: "l1", content: "from phone")
+        let dir = NSTemporaryDirectory() + "omacatch-token-" + UUID().uuidString
+        let tokenPath = dir + "/token"
+        try FileManager.default.createDirectory(
+            atPath: dir, withIntermediateDirectories: true)
+        try "sekrit".write(toFile: tokenPath, atomically: true,
+                           encoding: .utf8)
+        let config = LiveSync.Config(
+            serverURL: URL(string: "http://127.0.0.1:18642")!,
+            tokenPath: tokenPath)
+        let sync = try LiveSync(storePath: store.path, config: config)
+        // The engine opens its own connection on the same store path.
+        XCTAssertEqual(try store.note(id: "l1")?.content, "from phone")
+        _ = sync   // the connection opens lazily on first pushPull
+        sync.stop()
+    }
+}

@@ -20,13 +20,13 @@ public enum SyncBundle {
 
     // MARK: - Export
 
-    public static func export(_ store: NoteStore) throws -> [String: Any] {
+    static func export(_ store: NoteStore) throws -> [String: Any] {
         return try store.exportBundle()
     }
 
     /// Atomic file write: tmp + fsync + rename, matching the desktop's
     /// export_bundle_file. Readers never see a half-written bundle.
-    public static func writeBundleFile(_ bundle: [String: Any],
+    static func writeBundleFile(_ bundle: [String: Any],
                                        to path: URL) throws {
         let dir = path.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: dir,
@@ -54,7 +54,7 @@ public enum SyncBundle {
         try FileManager.default.moveItem(at: tmp, to: path)
     }
 
-    public static func loadBundleFile(at path: URL) throws -> [String: Any]? {
+    static func loadBundleFile(at path: URL) throws -> [String: Any]? {
         guard FileManager.default.fileExists(atPath: path.path) else {
             return nil
         }
@@ -65,20 +65,12 @@ public enum SyncBundle {
     // MARK: - Merge
 
     @discardableResult
-    public static func merge(_ remote: [String: Any], into store: NoteStore,
+    static func merge(_ remote: [String: Any], into store: SyncApplying,
                              now: Date = Date()) throws -> MergeSummary {
-        try store.beginSyncMerge()
-        do {
-            let summary = try mergeBody(remote, into: store, now: now)
-            try store.commitSyncMerge()
-            return summary
-        } catch {
-            store.rollbackSyncMerge()
-            throw error
-        }
+        return try mergeBody(remote, into: store, now: now)
     }
 
-    static func mergeBody(_ remote: [String: Any], into store: NoteStore,
+    static func mergeBody(_ remote: [String: Any], into store: SyncApplying,
                           now: Date) throws -> MergeSummary {
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd HH:mm:ss"
@@ -124,9 +116,9 @@ public enum SyncBundle {
             let rid = strict.id
             let rcontent = strict.content
             let rmod = strict.modified
-            if let local = try store.note(id: rid) {
+            if let local = try store.syncNote(id: rid) {
                 if local.content == rcontent {
-                    try store.setNoteWatermark(rid,
+                    try store.syncSetNoteWatermark(rid,
                         max(local.modified, rmod))
                     continue
                 }
@@ -140,22 +132,22 @@ public enum SyncBundle {
                 let copyID = UUID().uuidString
                 let copyContent = SyncBundle.conflictTitle(
                     loser.content, now: now) + "\n\n" + loser.content
-                try store.insertRawNote(id: copyID, content: copyContent,
+                try store.syncInsertRawNote(id: copyID, content: copyContent,
                     folder: loser.folder, flagged: loser.flagged,
                     flagType: loser.flagType, created: loser.created,
                     modified: loser.modified, accessed: now.timeIntervalSince1970)
                 conflicted += 1
                 if winnerIsRemote {
-                    try store.applyRemoteContent(rrow)
+                    try store.syncApplyRemoteContent(rrow)
                     updated += 1
                 }
-                try store.setNoteWatermark(rid, max(local.modified, rmod))
+                try store.syncSetNoteWatermark(rid, max(local.modified, rmod))
             } else {
-                try store.insertRawNote(id: strict.id, content: strict.content,
+                try store.syncInsertRawNote(id: strict.id, content: strict.content,
                     folder: strict.folder, flagged: strict.flagged != 0,
                     flagType: strict.flagType, created: strict.created,
                     modified: strict.modified, accessed: strict.accessed)
-                try store.setNoteWatermark(rid, rmod)
+                try store.syncSetNoteWatermark(rid, rmod)
                 created += 1
             }
         }
@@ -163,21 +155,19 @@ public enum SyncBundle {
         // Workspaces: union by name — an existing name keeps its spec.
         for ws in (remote["workspaces"] as? [[String: Any]]) ?? [] {
             guard let name = ws["name"] as? String else { continue }
-            try store.importWorkspaceNamed(name, spec: ws["spec"])
+            try store.syncImportWorkspaceNamed(name, spec: ws["spec"])
         }
         // Tags: union by name; note_tags link only to existing notes.
         for tag in (remote["tags"] as? [[String: Any]]) ?? [] {
             guard let name = tag["name"] as? String else { continue }
-            _ = try store.importTag(name)
+            _ = try store.syncImportTag(name)
         }
         for nt in (remote["note_tags"] as? [[String: Any]]) ?? [] {
             guard let noteID = nt["note_id"] as? String,
                   let name = nt["tag_name"] as? String,
-                  try store.note(id: noteID) != nil else { continue }
-            let tagID = try store.importTag(name)
-            try store.bindExec(
-                "INSERT OR IGNORE INTO note_tags(note_id, tag_id) VALUES(?, ?)",
-                [.text(noteID), .text(tagID)])
+                  try store.syncNote(id: noteID) != nil else { continue }
+            let tagID = try store.syncImportTag(name)
+            try store.syncLink(noteID: noteID, tagID: tagID)
         }
         return MergeSummary(created: created, conflicted: conflicted,
                             updated: updated)

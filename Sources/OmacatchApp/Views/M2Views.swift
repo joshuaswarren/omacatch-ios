@@ -169,11 +169,15 @@ struct SettingsView: View {
         .onDisappear { persist() }
     }
 
+    /// The model restarts the sync engine with the new config on save.
+    var onSaved: (() -> Void)?
+
     private func persist() {
         settings.newNoteAfterSeconds = Self.timeoutChoices[timeoutIndex]
         settings.syncServerURL = serverURL.isEmpty ? nil : serverURL
         settings.syncTokenPath = tokenPath.isEmpty ? nil : tokenPath
         NoteStore.saveSettings(settings, path: storePath)
+        onSaved?()
     }
 }
 #endif

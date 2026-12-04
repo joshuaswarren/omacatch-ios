@@ -75,10 +75,17 @@ extension NoteStore {
     /// Runs on note-switch and on background. Returns the removed ids.
     @discardableResult
     public func sweepEmptyNotes(olderThan: TimeInterval = 0) throws -> [String] {
+        // Genuine placeholders only: empty content, no revisions, no tags,
+        // never synced (w98/P2 - clearing a real note must never cascade
+        // into its history or tags).
         let cutoff = Date().timeIntervalSince1970 - olderThan
         let rows = try queryRaw(
-            "SELECT id, modified FROM notes WHERE content='' AND folder=0 "
-            + "AND flagged=0 AND modified <= ?",
+            "SELECT n.id FROM notes n WHERE n.content='' AND n.folder=0 "
+            + "AND n.flagged=0 AND n.modified <= ? "
+            + "AND NOT EXISTS (SELECT 1 FROM revisions r WHERE r.note_id=n.id) "
+            + "AND NOT EXISTS (SELECT 1 FROM note_tags nt WHERE nt.note_id=n.id) "
+            + "AND n.modified > COALESCE((SELECT pulled_watermark FROM "
+            + "sync_state WHERE peer='bundle'), 0)",
             [.double(cutoff)]) { row in (row.text(0), row.double(1)) }
         for (id, _) in rows {
             try bindExec("DELETE FROM notes WHERE id=?", [.text(id)])
