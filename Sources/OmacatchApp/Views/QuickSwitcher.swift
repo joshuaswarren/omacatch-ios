@@ -76,7 +76,9 @@ struct QuickSwitcher: View {
                 }
             }
             .navigationTitle("Quick switch")
+#if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+#endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
@@ -115,26 +117,26 @@ struct QuickSwitcher: View {
     }
 }
 
+private func rankNamed<S: Sequence>(_ items: S, query: String,
+                                    name: (S.Element) -> String) -> [S.Element] {
+    let q = query.lowercased()
+    if q.isEmpty { return Array(items) }
+    let all = Array(items)
+    let prefix = all.filter { name($0).lowercased().hasPrefix(q) }
+    let contains = all.filter {
+        !prefix.contains($0) && name($0).lowercased().contains(q)
+    }
+    return prefix + contains
+}
+
 private extension Array where Element == Workspace {
     func ranked(by query: String) -> [Workspace] {
-        let q = query.lowercased()
-        if q.isEmpty { return self }
-        let prefix = filter { $0.name.lowercased().hasPrefix(q) }
-        let contains = filter {
-            !prefix.contains($0) && $0.name.lowercased().contains(q)
-        }
-        return prefix + contains
+        return rankNamed(self, query: query, name: { $0.name })
     }
 }
 
 private extension Array where Element == (id: String, name: String, spec: String) {
     func ranked(by query: String) -> [(id: String, name: String, spec: String)] {
-        let q = query.lowercased()
-        if q.isEmpty { return self }
-        let prefix = filter { $0.name.lowercased().hasPrefix(q) }
-        let contains = filter {
-            !prefix.contains($0) && $0.name.lowercased().contains(q)
-        }
-        return prefix + contains
+        return rankNamed(self, query: query, name: { $0.name })
     }
 }
