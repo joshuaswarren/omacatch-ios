@@ -176,7 +176,6 @@ final class CaptureSession: ObservableObject {
            Date().timeIntervalSince1970 - lastOpen.modified <= timeout {
             self.noteID = lastOpen.id
             self.content = lastOpen.content
-            super.init()
             return
         }
         self.noteID = UUID().uuidString
