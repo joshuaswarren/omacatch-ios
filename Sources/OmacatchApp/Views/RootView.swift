@@ -4,9 +4,12 @@ import OmacatchCore
 /// The root switcher: the capture editor is the landing surface; the lists
 /// (inbox / flagged / archive / trash), tags, search, and history sit one
 /// gesture away but never block the hero flow.
+typealias RootPane = RootView.Pane
+
 struct RootView: View {
     @ObservedObject var model: AppModel
     @State private var selection: Pane = .capture
+    @State private var workspaceFilter = WorkspaceFilter()
 
     enum Pane: Hashable {
         case capture, inbox, flagged, archive, trash, search, tags, history
@@ -36,6 +39,12 @@ struct RootView: View {
                 .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
                 .tag(Pane.history)
         }
+        .onChange(of: model.requestedPane) { _, pane in
+            if let pane { selection = pane }
+        }
+        .onChange(of: model.searchSeed) { _, seed in
+            if !seed.isEmpty { selection = .search }
+        }
     }
 }
 
@@ -50,12 +59,19 @@ struct CaptureEditorView: View {
     var body: some View {
         Group {
             if let session {
-                TextEditor(text: Binding(
-                    get: { session.content },
-                    set: { session.content = $0 }))
-                    .focused($focused)
-                    .onAppear { focused = true }
-                    .padding(8)
+                VStack(alignment: .leading, spacing: 8) {
+                    TextEditor(text: Binding(
+                        get: { session.content },
+                        set: { session.content = $0 }))
+                        .focused($focused)
+                        .onAppear { focused = true }
+                        .padding(8)
+                    if let store = session.store {
+                        TagBarView(store: store, noteID: session.noteID)
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, 8)
+                    }
+                }
             } else {
                 Text("Store unavailable").foregroundColor(.secondary)
             }
@@ -69,24 +85,38 @@ struct NoteListView: View {
     let folder: NoteStore.Folder?
     @State private var rows: [NoteStore.Note] = []
 
+    @State private var filter = WorkspaceFilter()
+
     var body: some View {
-        List(rows) { note in
-            VStack(alignment: .leading, spacing: 2) {
-                Text(note.content.split(separator: "\n").first
-                    .map(String.init) ?? "empty note")
-                    .lineLimit(1)
-                Text(Date(timeIntervalSince1970: note.modified),
-                     style: .relative)
-                    .font(.caption).foregroundColor(.secondary)
+        List {
+            if folder == .inbox, let store = model.store {
+                Section {
+                    WorkspacePicker(store: store, filter: $filter)
+                }
+            }
+            ForEach(rows) { note in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(note.content.split(separator: "\n").first
+                        .map(String.init) ?? "empty note")
+                        .lineLimit(1)
+                    Text(Date(timeIntervalSince1970: note.modified),
+                         style: .relative)
+                        .font(.caption).foregroundColor(.secondary)
+                }
             }
         }
         .refreshable { reload() }
         .onAppear { reload() }
+        .onChange(of: filter) { _, _ in reload() }
     }
 
     private func reload() {
         guard let store = model.store else { return }
-        rows = (try? folder.map { try store.notes(folder: $0) } ?? store.flagged()) ?? []
+        if folder == nil {
+            rows = (try? store.flagged()) ?? []
+            return
+        }
+        rows = (try? store.notes(filter: filter)) ?? []
     }
 }
 
@@ -102,6 +132,13 @@ struct SearchView: View {
                 .onSubmit { reload() }
             ForEach(rows) { note in
                 Text(note.content).lineLimit(2)
+            }
+        }
+        .onAppear {
+            if !model.searchSeed.isEmpty {
+                term = model.searchSeed
+                model.searchSeed = ""
+                reload()
             }
         }
     }
