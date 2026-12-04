@@ -130,6 +130,8 @@ struct SettingsView: View {
     private static let timeoutLabels =
         ["0s", "30s", "60s", "5m", "15m", "1h", "Never"]
 
+    @State private var bearerToken = ""
+
     init(store: NoteStore, onSaved: (() -> Void)? = nil) {
         self.storePath = store.path
         self.onSaved = onSaved
@@ -139,6 +141,7 @@ struct SettingsView: View {
             .firstIndex { $0 == loaded.newNoteAfterSeconds } ?? 3)
         _serverURL = State(initialValue: loaded.syncServerURL ?? "")
         _tokenPath = State(initialValue: loaded.syncTokenPath ?? "")
+        _bearerToken = State(initialValue: loaded.syncToken ?? "")
     }
 
     var body: some View {
@@ -162,8 +165,11 @@ struct SettingsView: View {
             Section("Sync (your tailnet server)") {
                 TextField("Server URL", text: $serverURL)
                     .autocorrectionDisabled()
-                TextField("Token file path", text: $tokenPath)
+                SecureField("Bearer token", text: $bearerToken)
+                TextField("Token file path (optional)", text: $tokenPath)
                     .autocorrectionDisabled()
+                Text("Paste the token here or point at a file; the file wins when both are set.")
+                    .font(.caption2).foregroundColor(.secondary)
             }
         }
         .navigationTitle("Settings")
@@ -176,7 +182,17 @@ struct SettingsView: View {
     private func persist() {
         settings.newNoteAfterSeconds = Self.timeoutChoices[timeoutIndex]
         settings.syncServerURL = serverURL.isEmpty ? nil : serverURL
-        settings.syncTokenPath = tokenPath.isEmpty ? nil : tokenPath
+        // The pasted token wins; the file path is the fallback (tests/CLI).
+        if !bearerToken.isEmpty {
+            settings.syncToken = bearerToken
+            settings.syncTokenPath = nil
+        } else if !tokenPath.isEmpty {
+            settings.syncTokenPath = tokenPath
+            settings.syncToken = nil
+        } else {
+            settings.syncToken = nil
+            settings.syncTokenPath = nil
+        }
         NoteStore.saveSettings(settings, path: storePath)
         onSaved?()
     }

@@ -15,14 +15,30 @@ import FoundationNetworking
 public final class LiveSync: @unchecked Sendable {
     public struct Config: Sendable {
         public var serverURL: URL
-        public var tokenPath: String
+        /// A pasted token (from the settings SecureField)...
+        public var token: String?
+        /// ...or a token file path (tests/CLI). The inline token wins.
+        public var tokenPath: String?
         public var pushDebounce: TimeInterval
 
-        public init(serverURL: URL, tokenPath: String,
+        public init(serverURL: URL, token: String? = nil,
+                    tokenPath: String? = nil,
                     pushDebounce: TimeInterval = 2.0) {
             self.serverURL = serverURL
+            self.token = token
             self.tokenPath = tokenPath
             self.pushDebounce = pushDebounce
+        }
+
+        func bearer() throws -> String {
+            if let token, !token.isEmpty {
+                return token
+            }
+            guard let tokenPath else {
+                throw SyncError.offline("no token configured")
+            }
+            return try String(contentsOfFile: tokenPath, encoding: .utf8)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
         }
     }
 
@@ -101,15 +117,13 @@ public final class LiveSync: @unchecked Sendable {
     private func pushPullAsync() async {
         notify(.syncing)
         do {
-            let token = try String(contentsOfFile: config.tokenPath,
-                                   encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
             let bundle = try conn.exportBundle()
             var req = URLRequest(url: config.serverURL
                 .appendingPathComponent("v1/sync"))
             req.httpMethod = "POST"
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            req.setValue("Bearer " + (try config.bearer()),
+                         forHTTPHeaderField: "Authorization")
             if let etag = lastETag {
                 req.setValue(etag, forHTTPHeaderField: "If-None-Match")
             }

@@ -83,6 +83,13 @@ final class SyncConnection: SyncApplying {
             "INSERT INTO sync_state(peer, pulled_watermark) VALUES('bundle', "
             + String(value) + ") ON CONFLICT(peer) DO UPDATE SET "
             + "pulled_watermark=excluded.pulled_watermark")
+        let stamp = try prepare("UPDATE notes SET synced_at=? WHERE id=?",
+            [.double(value), .text(id)])
+        defer { sqlite3_finalize(stamp) }
+        guard sqlite3_step(stamp) == SQLITE_DONE else {
+            throw NoteStore.StoreError.step("stampSyncedAt",
+                String(cString: sqlite3_errmsg(handle)))
+        }
     }
 
     func syncInsertRawNote(id: String, content: String, folder: Int,

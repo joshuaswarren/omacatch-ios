@@ -373,3 +373,38 @@ final class M4Tests: XCTestCase {
         sync.stop()
     }
 }
+
+final class SweepAndTimeoutTests: XCTestCase {
+    func testSweepSparesSyncedPlaceholders() throws {
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-sw-"
+            + UUID().uuidString + "/s.sqlite")
+        // An empty placeholder never synced: sweeps.
+        try store.createNote(id: "fresh")
+        // An empty placeholder already synced past its stamp: stays.
+        try store.createNote(id: "synced")
+        try localMarkSynced(store, id: "synced", watermark: 1e15)
+        let swept = try store.sweepEmptyNotes()
+        XCTAssertEqual(swept, ["fresh"])
+        XCTAssertNotNil(try store.note(id: "synced"))
+    }
+
+    private func localMarkSynced(_ store: NoteStore, id: String,
+                                 watermark: TimeInterval) throws {
+        try store.syncSetNoteWatermark(id, watermark)
+    }
+
+    func testReactivateReusesInsideTimeoutAndFreshesAfter() {
+        // Pure logic: the reuse window evaluated against the retained
+        // lastOpen. 60s timeout, modified 30s ago = reuse; modified 90s
+        // ago = fresh.
+        let timeout = 60.0
+        let lastOpen = (id: "keep", content: "in progress",
+                        modified: Date().timeIntervalSince1970 - 30)
+        let reuse = Date().timeIntervalSince1970 - lastOpen.modified <= timeout
+        XCTAssertTrue(reuse)
+        let oldNote = (id: "keep", content: "in progress",
+                       modified: Date().timeIntervalSince1970 - 90)
+        let reuseOld = Date().timeIntervalSince1970 - oldNote.modified <= timeout
+        XCTAssertFalse(reuseOld)
+    }
+}

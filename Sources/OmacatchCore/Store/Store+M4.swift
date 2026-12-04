@@ -11,6 +11,8 @@ public struct AppSettings: Equatable, Sendable {
     public var editorMargins: Double
     public var syncServerURL: String?
     public var syncTokenPath: String?
+    /// A pasted token (app-private config file); wins over the path.
+    public var syncToken: String?
 
     public static let timeoutChoices: [Double?] =
         [0, 30, 60, 300, 900, 3600, nil]
@@ -46,6 +48,7 @@ extension NoteStore {
             if let m = map["editorMargins"] { s.editorMargins = Double(m) ?? 8 }
             s.syncServerURL = map["syncServerURL"]
             s.syncTokenPath = map["syncTokenPath"]
+            s.syncToken = map["syncToken"]
         }
         return s
     }
@@ -64,6 +67,7 @@ extension NoteStore {
         map["editorMargins"] = String(settings.editorMargins)
         if let u = settings.syncServerURL { map["syncServerURL"] = u }
         if let tp = settings.syncTokenPath { map["syncTokenPath"] = tp }
+        if let tok = settings.syncToken { map["syncToken"] = tok }
         try? FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? JSONSerialization.data(withJSONObject: map) {
@@ -84,8 +88,7 @@ extension NoteStore {
             + "AND n.flagged=0 AND n.modified <= ? "
             + "AND NOT EXISTS (SELECT 1 FROM revisions r WHERE r.note_id=n.id) "
             + "AND NOT EXISTS (SELECT 1 FROM note_tags nt WHERE nt.note_id=n.id) "
-            + "AND n.modified > COALESCE((SELECT pulled_watermark FROM "
-            + "sync_state WHERE peer='bundle'), 0)",
+            + "AND n.synced_at IS NULL",
             [.double(cutoff)]) { row in (row.text(0), row.double(1)) }
         for (id, _) in rows {
             try bindExec("DELETE FROM notes WHERE id=?", [.text(id)])

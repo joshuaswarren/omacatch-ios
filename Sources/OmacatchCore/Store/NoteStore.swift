@@ -157,6 +157,10 @@ public final class NoteStore {
             """)
             to = 2
         }
+        if to < 3 {
+            try exec("ALTER TABLE notes ADD COLUMN synced_at REAL")
+            to = 3
+        }
 
         if to != current {
             try bindExec("INSERT INTO schema_migrations(version, applied_at) VALUES(?, ?)",
@@ -570,6 +574,9 @@ extension NoteStore {
             "INSERT INTO sync_state(peer, pulled_watermark) VALUES('bundle', ?) "
             + "ON CONFLICT(peer) DO UPDATE SET pulled_watermark=excluded.pulled_watermark",
             [.double(value)])
+        // The per-note sync stamp: the sweep's never-synced test reads it.
+        try bindExec("UPDATE notes SET synced_at=? WHERE id=?",
+                     [.double(value), .text(id)])
     }
 
     func noteWatermark(_ id: String) throws -> Double? {

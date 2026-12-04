@@ -62,6 +62,12 @@ final class AppModel: ObservableObject {
             settings = NoteStore.loadSettings(path: store.path)
             // Empty-note sweep on foreground: never accumulate empties.
             _ = try? store.sweepEmptyNotes()
+            // Populate lastOpen from the store's last-modified note: the
+            // reuse branch needs a real candidate at cold launch.
+            if lastOpen == nil,
+               let newest = try? store.notes(folder: .inbox).first {
+                lastOpen = (newest.id, newest.content, newest.modified)
+            }
             capture = CaptureSession(store: store, coalescer: coalescer,
                                      settings: settings,
                                      lastOpen: lastOpen)
@@ -75,11 +81,12 @@ final class AppModel: ObservableObject {
         liveSync?.stop()
         liveSync = nil
         guard let store, let urlString = settings.syncServerURL,
-              let url = URL(string: urlString),
-              let tp = settings.syncTokenPath else { return }
-        guard let sync = try? LiveSync(storePath: store.path,
-                                       config: .init(serverURL: url,
-                                                     tokenPath: tp)) else {
+              let url = URL(string: urlString) else { return }
+        guard let sync = try? LiveSync(
+            storePath: store.path,
+            config: .init(serverURL: url,
+                          token: settings.syncToken,
+                          tokenPath: settings.syncTokenPath)) else {
             return
         }
         syncBadge.bind(sync)
