@@ -1,5 +1,5 @@
 import SwiftUI
-import OmaspoolCore
+import OmacatchCore
 
 /// The quick switcher: one modal across notes, tags, workspaces, and
 /// actions. Results rank prefix matches first, then substring matches.

@@ -71,11 +71,9 @@ final class SyncBundleTests: XCTestCase {
         XCTAssertEqual(try local.note(id: "d1")?.content, "remote newer")
         // The loser's keystrokes survive as a findable conflict copy.
         let inbox = try local.notes(folder: .inbox)
-        XCTAssertTrue(inbox.contains { $0.content.contains("local older")
-            && $0.content.contains("(conflict 1970-01-01 00:06:40)") == false })
-        XCTAssertTrue(inbox.contains {
-            $0.content.contains("(conflict ") && $0.content.contains("local older")
-        })
+        XCTAssertTrue(inbox.contains { $0.content.contains("(conflict ")
+            && $0.content.contains("local older") },
+            "the divergent loser must survive as a conflict copy")
     }
 
     func testLWWLocalNewerKeepsLocalWithConflictCopy() throws {

@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 import OmacatchCore
 
 @main
@@ -98,14 +100,22 @@ final class AppModel: ObservableObject {
         let runner = ActionRunner(
             store: store,
             copy: { text in
+                #if canImport(UIKit)
                 UIPasteboard.general.string = text
+                #else
+                _ = text
+                #endif
             },
             share: { text in
                 NotificationCenter.default.post(
                     name: .init("omacatch.share"), object: text)
             },
             open: { url in
+                #if canImport(UIKit)
                 UIApplication.shared.open(url)
+                #else
+                _ = url
+                #endif
             })
         _ = try? runner.run(actionID: actionID, noteID: session.noteID)
     }
