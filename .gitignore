@@ -7,3 +7,4 @@ xtool/.xtool-tmp/
 xtool/*.app/
 xtool/*.ipa
 xtool/ship-signing/
+.bsp/
