@@ -205,17 +205,20 @@ final class CaptureSession: ObservableObject {
         // New Note After: reuse the last open note inside the window,
         // fresh note after the timeout (or when it never closes).
         // Never (nil timeout) always reuses the last open note.
-        let withinWindow: Bool
-        if let timeout = settings.newNoteAfterSeconds {
-            withinWindow = Date().timeIntervalSince1970 - lastOpen.modified <= timeout
-        } else {
-            withinWindow = true
+        if let lastOpen {
+            let reuse: Bool
+            if let timeout = settings.newNoteAfterSeconds {
+                reuse = Date().timeIntervalSince1970 - lastOpen.modified <= timeout
+            } else {
+                reuse = true
+            }
+            if reuse {
+                self.noteID = lastOpen.id
+                self.content = lastOpen.content
+                return
+            }
         }
-        if let lastOpen, withinWindow {
-            self.noteID = lastOpen.id
-            self.content = lastOpen.content
-            return
-        }
+        // Fall through = a fresh blank note.
         self.noteID = UUID().uuidString
         self.content = initial
         if let store {
