@@ -13,6 +13,8 @@ public struct AppSettings: Equatable, Sendable {
     public var syncTokenPath: String?
     /// A pasted token (app-private config file); wins over the path.
     public var syncToken: String?
+    /// Set once the bootstrap resource has been applied (one-time).
+    public var didApplySyncBootstrap: Bool
 
     public static let timeoutChoices: [Double?] =
         [0, 30, 60, 300, 900, 3600, nil]
@@ -22,18 +24,32 @@ public struct AppSettings: Equatable, Sendable {
                 lineSpacing: Double = 4,
                 editorMargins: Double = 8,
                 syncServerURL: String? = nil,
-                syncTokenPath: String? = nil) {
+                syncTokenPath: String? = nil,
+                didApplySyncBootstrap: Bool = false) {
         self.newNoteAfterSeconds = newNoteAfterSeconds
         self.editorFontSize = editorFontSize
         self.lineSpacing = lineSpacing
         self.editorMargins = editorMargins
         self.syncServerURL = syncServerURL
         self.syncTokenPath = syncTokenPath
+        self.didApplySyncBootstrap = didApplySyncBootstrap
     }
 }
 
 extension NoteStore {
     /// Load settings from the app-support store.sqlite companion plist.
+    /// True once the bootstrap has been applied (one-time provisioning;
+    /// later Settings changes are never overwritten on reactivation).
+    public static func bootstrapApplied(path: String) -> Bool {
+        let url = URL(fileURLWithPath: path).deletingLastPathComponent()
+            .appendingPathComponent("settings.json")
+        if let data = try? Data(contentsOf: url),
+           let map = try? JSONDecoder().decode([String: String].self, from: data) {
+            return map["didApplySyncBootstrap"] == "1"
+        }
+        return false
+    }
+
     public static func loadSettings(path: String) -> AppSettings {
         var s = AppSettings()
         let url = URL(fileURLWithPath: path).deletingLastPathComponent()
@@ -49,6 +65,7 @@ extension NoteStore {
             s.syncServerURL = map["syncServerURL"]
             s.syncTokenPath = map["syncTokenPath"]
             s.syncToken = map["syncToken"]
+            s.didApplySyncBootstrap = map["didApplySyncBootstrap"] == "1"
         }
         return s
     }
@@ -68,6 +85,7 @@ extension NoteStore {
         if let u = settings.syncServerURL { map["syncServerURL"] = u }
         if let tp = settings.syncTokenPath { map["syncTokenPath"] = tp }
         if let tok = settings.syncToken { map["syncToken"] = tok }
+        if settings.didApplySyncBootstrap { map["didApplySyncBootstrap"] = "1" }
         try? FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? JSONSerialization.data(withJSONObject: map) {

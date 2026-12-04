@@ -440,8 +440,18 @@ final class SyncBootstrapTests: XCTestCase {
         let settings = NoteStore.loadSettings(path: storePath)
         XCTAssertEqual(settings.syncServerURL, "http://100.75.160.6:8791")
         XCTAssertEqual(settings.syncToken, "tok-123")
+        XCTAssertTrue(settings.didApplySyncBootstrap,
+                     "the marker must be one-time: later Settings changes are never overwritten")
+        // One-time: the applied bootstrap never re-applies, so a later
+        // settings change (or disabled sync) survives reactivation.
         XCTAssertFalse(SyncBootstrap.apply(storePath: storePath,
                                            bootstrapURL: URL(fileURLWithPath: boot)))
+        settings.syncToken = "changed-by-hand"
+        NoteStore.saveSettings(settings, path: storePath)
+        XCTAssertFalse(SyncBootstrap.apply(storePath: storePath,
+                                           bootstrapURL: URL(fileURLWithPath: boot)))
+        XCTAssertEqual(NoteStore.loadSettings(path: storePath).syncToken,
+                       "changed-by-hand")
     }
 
     func testBootstrapRejectsGarbage() throws {

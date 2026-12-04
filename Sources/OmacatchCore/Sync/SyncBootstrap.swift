@@ -18,6 +18,11 @@ public enum SyncBootstrap {
     /// Returns true when the settings were updated.
     @discardableResult
     public static func apply(storePath: String, bootstrapURL: URL) -> Bool {
+        // Strictly one-time: once applied, later Settings changes (or a
+        // disabled sync) are never overwritten on reactivation.
+        guard !NoteStore.bootstrapApplied(path: storePath) else {
+            return false
+        }
         guard let data = try? Data(contentsOf: bootstrapURL),
               let payload = try? JSONDecoder().decode(Payload.self, from: data),
               !payload.syncToken.isEmpty,
@@ -31,6 +36,7 @@ public enum SyncBootstrap {
         }
         settings.syncServerURL = payload.syncServerURL
         settings.syncToken = payload.syncToken
+        settings.didApplySyncBootstrap = true
         NoteStore.saveSettings(settings, path: storePath)
         return true
     }
