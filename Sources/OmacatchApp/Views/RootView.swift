@@ -42,15 +42,17 @@ struct RootView: View {
 /// The capture editor. TextBinding commits each change to the store before
 /// the buffer repaints; the blinking caret sits at the end of the buffer.
 struct CaptureEditorView: View {
-    @ObservedObject var session: CaptureSession?
+    // An optional ObservableObject cannot drive ObservedObject; the session
+    // outlives the view (the model holds it), so a plain let is enough.
+    let session: CaptureSession?
     @FocusState private var focused: Bool
 
     var body: some View {
         Group {
             if let session {
                 TextEditor(text: Binding(
-                    get: { session.content },
-                    set: { session.content = $0 }))
+                    get: { session?.content ?? "" },
+                    set: { session?.content = $0 }))
                     .focused($focused)
                     .onAppear { focused = true }
                     .padding(8)
