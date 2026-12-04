@@ -1,0 +1,37 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        if: runner.os == 'Linux'
+        with:
+          swift-version: "6.0"
+      - name: Install SQLite (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev pkg-config
+      - name: Build the core
+        run: swift build --target OmaspoolCore
+      - name: Persistence contract tests
+        run: swift test
+
+  brand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Brand hygiene (clean-room)
+        run: ./scripts/check-brand.sh
+      - name: Brand hygiene over all history subjects
+        run: |
+          ! git log --format=%s | grep -iE "$(printf %s 'ZHJhZnRz' | base64 -d)|omacapture|OmaCapture"

@@ -1,0 +1,4 @@
+module CaptureShareExtension {
+header "CaptureShareExtension-Swift.h"
+export *
+}

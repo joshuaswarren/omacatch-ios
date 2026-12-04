@@ -1,0 +1,4 @@
+module CaptureWidgets {
+header "CaptureWidgets-Swift.h"
+export *
+}

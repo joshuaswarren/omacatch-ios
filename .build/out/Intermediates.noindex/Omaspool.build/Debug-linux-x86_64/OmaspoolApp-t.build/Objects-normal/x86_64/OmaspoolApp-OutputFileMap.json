@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp-primary.dia",
+    "emit-module-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp-primary-emit-module.d",
+    "emit-module-diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp-primary-emit-module.dia",
+    "pch" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp-primary-Bridging-header.pch",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp-primary.swiftdeps"
+  },
+  "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/DerivedSources/resource_bundle_accessor.swift" : {
+    "const-values" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.d",
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.dia",
+    "index-unit-output-path" : "/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.o",
+    "llvm-bc" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.bc",
+    "object" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/resource_bundle_accessor~partial.swiftmodule"
+  },
+  "/home/joshuawarren/src/omaspool-ios/Sources/OmaspoolApp/OmaspoolApp.swift" : {
+    "const-values" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.d",
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.dia",
+    "index-unit-output-path" : "/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.o",
+    "llvm-bc" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.bc",
+    "object" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/OmaspoolApp~partial.swiftmodule"
+  },
+  "/home/joshuawarren/src/omaspool-ios/Sources/OmaspoolApp/Views/RootView.swift" : {
+    "const-values" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.d",
+    "diagnostics" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.dia",
+    "index-unit-output-path" : "/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.o",
+    "llvm-bc" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.bc",
+    "object" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omaspool-ios/.build/out/Intermediates.noindex/Omaspool.build/Debug-linux-x86_64/OmaspoolApp-t.build/Objects-normal/x86_64/RootView~partial.swiftmodule"
+  }
+}

@@ -1,0 +1,4 @@
+module OmaspoolCore {
+header "OmaspoolCore-Swift.h"
+export *
+}
