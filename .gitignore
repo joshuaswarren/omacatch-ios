@@ -8,3 +8,5 @@ xtool/*.app/
 xtool/*.ipa
 xtool/ship-signing/
 .bsp/
+sync-bootstrap.json
+Sources/OmacatchApp/Resources/sync-bootstrap.json

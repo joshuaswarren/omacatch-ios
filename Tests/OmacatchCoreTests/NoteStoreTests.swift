@@ -426,3 +426,33 @@ final class ReactivateGateTests: XCTestCase {
         XCTAssertFalse(reuses(0, 1))
     }
 }
+
+final class SyncBootstrapTests: XCTestCase {
+    func testBootstrapAppliesURLAndToken() throws {
+        let dir = NSTemporaryDirectory() + "omacatch-boot-" + UUID().uuidString
+        let storePath = dir + "/s.sqlite"
+        _ = try NoteStore(path: storePath)
+        let boot = dir + "/sync-bootstrap.json"
+        try "{\"syncServerURL\":\"http://100.75.160.6:8791\",\"syncToken\":\"tok-123\"}"
+            .write(toFile: boot, atomically: true, encoding: .utf8)
+        XCTAssertTrue(SyncBootstrap.apply(storePath: storePath,
+                                          bootstrapURL: URL(fileURLWithPath: boot)))
+        let settings = NoteStore.loadSettings(path: storePath)
+        XCTAssertEqual(settings.syncServerURL, "http://100.75.160.6:8791")
+        XCTAssertEqual(settings.syncToken, "tok-123")
+        XCTAssertFalse(SyncBootstrap.apply(storePath: storePath,
+                                           bootstrapURL: URL(fileURLWithPath: boot)))
+    }
+
+    func testBootstrapRejectsGarbage() throws {
+        let dir = NSTemporaryDirectory() + "omacatch-boot2-" + UUID().uuidString
+        let storePath = dir + "/s.sqlite"
+        _ = try NoteStore(path: storePath)
+        let boot = dir + "/sync-bootstrap.json"
+        try "{\"syncToken\":\"\"}".write(toFile: boot, atomically: true,
+                                         encoding: .utf8)
+        XCTAssertFalse(SyncBootstrap.apply(storePath: storePath,
+                                           bootstrapURL: URL(fileURLWithPath: boot)))
+        XCTAssertNil(NoteStore.loadSettings(path: storePath).syncToken)
+    }
+}
