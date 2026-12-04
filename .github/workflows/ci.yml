@@ -7,8 +7,10 @@ on:
 jobs:
   core:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15]
+        # ubuntu-24.04 pinned: 26.04 dropped swift-actions/setup-swift v2 support.
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

@@ -13,6 +13,9 @@ let products: [Product] = [
 let uiTargets: [Target] = [
     .target(name: "OmacatchApp", dependencies: ["OmacatchCore"],
             path: "Sources/OmacatchApp",
+            // Info.plist belongs to the xtool bundle, not the resource
+            // bundle: SwiftPM forbids a top-level Info.plist resource.
+            exclude: ["Resources/Info.plist"],
             resources: [.process("Resources")]),
     .target(name: "CaptureShareExtension", dependencies: ["OmacatchCore"],
             path: "Sources/CaptureShareExtension"),

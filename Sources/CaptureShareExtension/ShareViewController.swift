@@ -1,9 +1,12 @@
+#if canImport(UIKit)
 import UIKit
 import Social
+#endif
 import OmacatchCore
 
 /// Share-sheet capture: the selected text lands as a new note in the same
 /// store the app uses, through the same per-keystroke persistence contract.
+#if canImport(UIKit)
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
@@ -42,3 +45,4 @@ final class ShareViewController: UIViewController {
         extensionContext?.completeRequest(returningItems: nil)
     }
 }
+#endif

@@ -47,9 +47,9 @@ final class CaptureSession: ObservableObject {
     @Published var noteID: String
     @Published var content: String {
         didSet {
-            guard store else { return }
+            guard let store else { return }
             // Synchronous, no debounce: commit first, paint after.
-            try? store?.commitKeystroke(noteID: noteID, content: content)
+            try? store.commitKeystroke(noteID: noteID, content: content)
             coalescer?.schedule(noteID: noteID, content: content)
         }
     }

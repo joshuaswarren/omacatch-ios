@@ -33,11 +33,17 @@ struct SingleCaptureView: View {
 
 struct CaptureWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "CaptureWidget", provider: CaptureProvider()) {
+        StaticConfiguration(kind: "CaptureWidget", provider: CaptureProvider()) { _ in
             SingleCaptureView()
         }
         .configurationDisplayName("Capture")
         .description("Start a note instantly.")
+        // accessoryRectangular is iOS/watchOS/lock-screen only; the macOS
+        // host build (swift test) compiles this file, so gate the family.
+        #if os(iOS)
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+        #else
+        .supportedFamilies([.systemSmall, .systemMedium])
+        #endif
     }
 }
