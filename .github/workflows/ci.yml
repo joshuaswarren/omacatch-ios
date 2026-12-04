@@ -38,7 +38,7 @@ jobs:
             --state /tmp/omacatch-e2e/state.json \
             --host 127.0.0.1 --port 18647 &
           sleep 1
-          OMACATCH_E2E_SERVER=http://127.0.0.1:18647/v1/sync \
+          OMACATCH_E2E_SERVER=http://127.0.0.1:18647 \
           OMACATCH_E2E_TOKEN_FILE=/tmp/omacatch-e2e/token \
           swift test --filter LiveSyncServerTests
 

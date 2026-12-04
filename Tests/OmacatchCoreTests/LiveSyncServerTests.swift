@@ -30,6 +30,8 @@ final class LiveSyncServerTests: XCTestCase {
         let store = try NoteStore(path: dir + "/s.sqlite")
         let config = LiveSync.Config(serverURL: url, tokenPath: tokenPath)
         let sync = try LiveSync(storePath: store.path, config: config)
+        sync.onState = { print("SYNCAUDIT state:", $0) }
+        let endpoint = config.serverURL.appendingPathComponent("v1/sync")
 
         // Push: the client's POST lands the note in the server bundle.
         try store.createNote(id: "phone-1")
@@ -37,8 +39,9 @@ final class LiveSyncServerTests: XCTestCase {
         sync.schedulePush()
         var seen = false
         for _ in 0..<16 {
-                try await Task.sleep(nanoseconds: 500_000_000)
-            let bundle = try await authorizedGet(url, token: "e2e-test-token")
+            try await Task.sleep(nanoseconds: 500_000_000)
+            let bundle = try await authorizedGet(endpoint,
+                                                 token: "e2e-test-token")
             if bundle.contains("typed on iPhone") { seen = true; break }
         }
         XCTAssertTrue(seen, "the pushed note never reached the server bundle")
