@@ -130,8 +130,9 @@ struct SettingsView: View {
     private static let timeoutLabels =
         ["0s", "30s", "60s", "5m", "15m", "1h", "Never"]
 
-    init(store: NoteStore) {
+    init(store: NoteStore, onSaved: (() -> Void)? = nil) {
         self.storePath = store.path
+        self.onSaved = onSaved
         let loaded = NoteStore.loadSettings(path: store.path)
         _settings = State(initialValue: loaded)
         _timeoutIndex = State(initialValue: Self.timeoutChoices
