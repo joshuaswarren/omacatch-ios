@@ -150,6 +150,14 @@ final class AppModel: ObservableObject {
         capture?.keyboardUp = false
     }
 
+    /// Retain the current note for the New-Note-After reuse.
+    func retainLastOpen() {
+        guard let capture, let store else { return }
+        if let note = try? store.note(id: capture.noteID) {
+            lastOpen = (note.id, note.content, note.modified)
+        }
+    }
+
     /// Run an action against the current capture note.
     func run(actionID: String) {
         openCapture()
