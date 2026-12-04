@@ -106,25 +106,27 @@ struct QuickSwitcher: View {
     }
 
     /// Prefix matches first, then substring matches, empty query shows all.
+    /// Explicit loops: inside a View context the bare filter method
+    /// resolves to SwiftUI's filter(where:) on some platforms.
     private func ranked(_ items: [String], query: String) -> [String] {
-        let q = query.lowercased()
-        if q.isEmpty { return items }
-        let prefix = items.filter { $0.lowercased().hasPrefix(q) }
-        let contains = items.filter {
-            !prefix.contains($0) && $0.lowercased().contains(q)
-        }
-        return prefix + contains
+        return rankNamed(items, query: query, name: { $0 })
     }
 }
 
 private func rankNamed<S: Sequence>(_ items: S, query: String,
                                     name: (S.Element) -> String) -> [S.Element] {
     let q = query.lowercased()
-    if q.isEmpty { return Array(items) }
     let all = Array(items)
-    let prefix = all.filter { name($0).lowercased().hasPrefix(q) }
-    let contains = all.filter {
-        !prefix.contains($0) && name($0).lowercased().contains(q)
+    if q.isEmpty { return all }
+    var prefix: [S.Element] = []
+    var contains: [S.Element] = []
+    for item in all {
+        let n = name(item).lowercased()
+        if n.hasPrefix(q) {
+            prefix.append(item)
+        } else if n.contains(q) {
+            contains.append(item)
+        }
     }
     return prefix + contains
 }

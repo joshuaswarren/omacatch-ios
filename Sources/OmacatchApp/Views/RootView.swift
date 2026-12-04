@@ -6,11 +6,11 @@ import OmacatchCore
 /// gesture away but never block the hero flow.
 typealias RootPane = RootView.Pane
 
-private enum Placement {
+private var trailingPlacement: ToolbarItemPlacement {
 #if os(iOS)
-    static let trailing: ToolbarItemPlacement = .topBarTrailing
+    return .topBarTrailing
 #else
-    static let trailing: ToolbarItemPlacement = .automatic
+    return .automatic
 #endif
 }
 
@@ -49,7 +49,7 @@ struct RootView: View {
                 .tag(Pane.history)
         }
         .toolbar {
-            ToolbarItem(placement: Placement.trailing) {
+            ToolbarItem(placement: trailingPlacement) {
                 Button {
                     switcherOpen = true
                 } label: {
