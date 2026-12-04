@@ -7,6 +7,8 @@ import OmacatchCore
 /// actions. Results rank prefix matches first, then substring matches.
 struct QuickSwitcher: View {
     let store: NoteStore
+    /// The warm in-memory index, when built — note hits without SQLite.
+    var index: NoteSearchIndex?
     let onNote: (String) -> Void
     let onTag: (String) -> Void
     let onWorkspace: (Workspace) -> Void
@@ -94,8 +96,12 @@ struct QuickSwitcher: View {
 
     private func reload(_ raw: String) {
         let q = raw.trimmingCharacters(in: .whitespaces)
-        notes = (try? store.search(q).prefix(5))
-            .map(Array.init) ?? []
+        if let index, index.isPopulated, !q.isEmpty {
+            notes = (try? store.notes(ids: index.query(q, limit: 5))) ?? []
+        } else {
+            notes = (try? store.search(q).prefix(5))
+                .map(Array.init) ?? []
+        }
         tags = ranked(tagsAll(), query: q)
         let ws = (try? store.workspaces()) ?? []
         workspaces = ws.ranked(by: q)

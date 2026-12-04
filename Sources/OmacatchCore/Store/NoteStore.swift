@@ -250,6 +250,37 @@ public final class NoteStore {
             + "FROM notes WHERE flagged=1 ORDER BY modified DESC", [])
     }
 
+    /// The single newest note in a folder — the launch path's lastOpen
+    /// candidate. A LIMIT 1 read: the caller must not materialize the
+    /// whole list to answer it.
+    public func newestNote(folder: Folder) throws -> Note? {
+        return try queryNotes(
+            "SELECT id, content, flagged, flag_type, folder, created, modified "
+            + "FROM notes WHERE folder=? ORDER BY modified DESC LIMIT 1",
+            [.int(Int64(folder.rawValue))]).first
+    }
+
+    /// Fetch notes by id set (the in-memory index's hit list), newest
+    /// first, capped at 200 like every other listing.
+    public func notes(ids: [String]) throws -> [Note] {
+        guard !ids.isEmpty else { return [] }
+        let qs = ids.map { _ in "?" }.joined(separator: ",")
+        return try queryNotes(
+            "SELECT id, content, flagged, flag_type, folder, created, modified "
+            + "FROM notes WHERE id IN (" + qs + ") ORDER BY modified DESC LIMIT 200",
+            ids.map { .text($0) })
+    }
+
+    /// Every note's (id, content, modified) — the in-memory index's
+    /// initial corpus. Read once, on a background lane, at launch.
+    public func allSearchRows() throws
+        -> [(id: String, content: String, modified: Double)] {
+        return try queryRaw(
+            "SELECT id, content, modified FROM notes", []) { row in
+            (row.text(0), row.text(1), row.double(2))
+        }
+    }
+
     public func flag(_ id: String, _ on: Bool, type: Int = 1) throws {
         try bindExec("UPDATE notes SET flagged=?, flag_type=? WHERE id=?",
                      [.int(on ? 1 : 0), .int(Int64(on ? type : 0)), .text(id)])
@@ -426,6 +457,9 @@ public final class NoteStore {
         func text(_ i: Int32) -> String { columnText(stmt, i) }
         func int(_ i: Int32) -> Int64 { sqlite3_column_int64(stmt, i) }
         func double(_ i: Int32) -> TimeInterval { sqlite3_column_double(stmt, i) }
+        func isNull(_ i: Int32) -> Bool {
+            sqlite3_column_type(stmt, i) == SQLITE_NULL
+        }
     }
 }
 
@@ -547,14 +581,20 @@ extension NoteStore {
     @discardableResult
     func mergeBundle(_ remote: [String: Any], now: Date = Date()) throws -> MergeSummary {
         try beginSyncMerge()
+        let summary: MergeSummary
         do {
-            let summary = try SyncBundle.mergeBody(remote, into: self, now: now)
+            summary = try SyncBundle.mergeBody(remote, into: self, now: now)
             try commitSyncMerge()
-            return summary
         } catch {
             rollbackSyncMerge()
             throw error
         }
+        // Applied rows land in FTS AFTER the merge commit — reindex opens
+        // its own transaction and must not nest inside the merge's.
+        for a in summary.applied {
+            try? reindex(noteID: a.id, content: a.content)
+        }
+        return summary
     }
 
     func beginSyncMerge() throws {
@@ -654,17 +694,26 @@ extension NoteStore {
         return tagID
     }
 
-    /// The full export in the desktop's omacatch-sync/1 shape.
+    /// The full export in the desktop's omacatch-sync/1 shape. Notes that
+    /// went through a merge carry `base` = the `modified` the peer stored
+    /// at last sync (the synced_at stamp): the server's #7 fast-forward
+    /// check reads it to take our edit outright when we edited the stored
+    /// version, instead of minting a spurious conflict copy.
     func exportBundle() throws -> [String: Any] {
         var out: [String: Any] = [:]
         out["format"] = SyncBundle.format
         out["notes"] = try queryRaw(
             "SELECT * FROM notes ORDER BY modified", []) { row in
-            ["id": row.text(0), "content": row.text(1),
-             "folder": Int(row.int(4)), "flagged": row.int(2),
-             "flag_type": Int(row.int(3)),
-             "created": row.double(5), "modified": row.double(6),
-             "accessed": row.double(7)]
+            var note: [String: Any] =
+                ["id": row.text(0), "content": row.text(1),
+                 "folder": Int(row.int(4)), "flagged": row.int(2),
+                 "flag_type": Int(row.int(3)),
+                 "created": row.double(5), "modified": row.double(6),
+                 "accessed": row.double(7)]
+            if !row.isNull(13) {   // synced_at
+                note["base"] = row.double(13)
+            }
+            return note
         }
         out["tags"] = try queryRaw("SELECT id, name FROM tags", []) { row in
             ["id": row.text(0), "name": row.text(1)]
@@ -689,6 +738,9 @@ extension NoteStore {
 /// so sync transactions never touch the editor's handle.
 protocol SyncApplying {
     func syncNote(id: String) throws -> NoteStore.Note?
+    /// The `modified` the peer stored for this note at last sync — the
+    /// incoming fast-forward check's base. NULL (never synced) -> nil.
+    func syncNoteSyncedAt(_ id: String) throws -> Double?
     func syncSetNoteWatermark(_ id: String, _ value: TimeInterval) throws
     func syncInsertRawNote(id: String, content: String, folder: Int,
                            flagged: Bool, flagType: Int, created: TimeInterval,
@@ -703,6 +755,12 @@ protocol SyncApplying {
 extension NoteStore: SyncApplying {
     func syncNote(id: String) throws -> NoteStore.Note? {
         return try note(id: id)
+    }
+
+    func syncNoteSyncedAt(_ id: String) throws -> Double? {
+        return try scalarOptional(
+            "SELECT synced_at FROM notes WHERE id=?", [.text(id)])
+            .flatMap(Double.init)
     }
 
     func syncSetNoteWatermark(_ id: String, _ value: TimeInterval) throws {
@@ -734,3 +792,8 @@ extension NoteStore: SyncApplying {
                      [.text(noteID), .text(tagID)])
     }
 }
+
+// The connection is opened SQLITE_OPEN_FULLMUTEX, so every method serializes
+// through the handle's mutex — the store is safe to call from the coalescer,
+// the sync connection, and the launch-time index build off the main thread.
+extension NoteStore: @unchecked Sendable {}
