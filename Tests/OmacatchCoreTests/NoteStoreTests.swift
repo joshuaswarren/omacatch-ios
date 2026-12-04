@@ -168,3 +168,13 @@ final class SearchEdgeTests: XCTestCase {
         XCTAssertEqual(revs.last?.seq, 205)
     }
 }
+
+final class FTSTokenTests: XCTestCase {
+    func testBooleanWordsDoNotThrow() throws {
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-b-" + UUID().uuidString + "/s.sqlite")
+        try store.createNote(id: "b1")
+        try store.commitKeystroke(noteID: "b1", content: "switch ON OR OFF")
+        XCTAssertEqual(try store.search("ON OR OFF").map(\.id), ["b1"])
+        XCTAssertEqual(try store.search("on or off").map(\.id), ["b1"])
+    }
+}
