@@ -1,4 +1,0 @@
-Target dependency graph (2 targets)
-Target 'OmaspoolCore' in project 'Omaspool'
-➜ Explicit dependency on target 'CSQLite' in project 'Omaspool'
-Target 'CSQLite' in project 'Omaspool' (no dependencies)
