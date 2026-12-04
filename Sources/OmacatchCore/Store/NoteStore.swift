@@ -190,6 +190,11 @@ public final class NoteStore {
         do {
             try bindExec("INSERT INTO revisions(note_id, seq, content, saved_at) VALUES(?, ?, ?, ?)",
                          [.text(noteID), .int(Int64(seq)), .text(content), .double(time)])
+            // The desktop caps history at 200 revisions per note; keep the
+            // two stores symmetric.
+            try bindExec(
+                "DELETE FROM revisions WHERE note_id=? AND seq <= ?",
+                [.text(noteID), .int(Int64(seq - 200))])
             try exec("COMMIT")
         } catch {
             try? exec("ROLLBACK")
@@ -272,24 +277,32 @@ public final class NoteStore {
         }
     }
 
-    /// Search runs against the FTS index and falls back to LIKE, so results
-    /// stay correct even before the coalescer catches up on a fresh import.
+    /// Search unions the FTS index with a LIKE pass, so unindexed notes
+    /// stay visible even when indexed ones match (w98 #1 finding). The FTS
+    /// term is reduced to alphanumeric prefix tokens (a stray quote would
+    /// throw a syntax error); the LIKE parameter is bound, so no manual
+    /// quoting happens anywhere.
     public func search(_ term: String) throws -> [Note] {
-        let ftsIDs = try queryRaw(
-            "SELECT notes.id FROM fts JOIN notes ON notes.id = fts.note_id "
-            + "WHERE fts MATCH ? ORDER BY notes.modified DESC",
-            [.text(term)]) { row in row.text(0) }
-        if !ftsIDs.isEmpty {
-            let ids = ftsIDs.map { "'" + $0.replacingOccurrences(of: "'", with: "''") + "'" }
-                .joined(separator: ",")
-            return try queryNotes(
-                "SELECT id, content, flagged, flag_type, folder, created, modified "
-                + "FROM notes WHERE id IN (" + ids + ") ORDER BY modified DESC", [])
+        var ids = Set<String>()
+        let tokens = term.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
+        if !tokens.isEmpty {
+            let match = tokens.map { $0 + "*" }.joined(separator: " ")
+            let ftsIDs = try queryRaw(
+                "SELECT notes.id FROM fts JOIN notes ON notes.id = fts.note_id "
+                + "WHERE fts MATCH ?", [.text(match)]) { row in row.text(0) }
+            ids.formUnion(ftsIDs)
         }
+        let likeIDs = try queryRaw(
+            "SELECT id FROM notes WHERE content LIKE ? ORDER BY modified DESC LIMIT 200",
+            [.text("%" + term + "%")]) { row in row.text(0) }
+        ids.formUnion(likeIDs)
+        guard !ids.isEmpty else { return [] }
+        let quoted = ids.map { "'" + $0.replacingOccurrences(of: "'", with: "''") + "'" }
+            .joined(separator: ",")
         return try queryNotes(
             "SELECT id, content, flagged, flag_type, folder, created, modified "
-            + "FROM notes WHERE content LIKE ? ORDER BY modified DESC",
-            [.text("%" + term.replacingOccurrences(of: "'", with: "''") + "%")])
+            + "FROM notes WHERE id IN (" + quoted + ") ORDER BY modified DESC LIMIT 200", [])
     }
 
     public func revisions(of id: String) throws -> [(seq: Int, content: String, savedAt: TimeInterval)] {
