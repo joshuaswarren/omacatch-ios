@@ -10,6 +10,7 @@ struct RootView: View {
     @ObservedObject var model: AppModel
     @State private var selection: Pane = .capture
     @State private var workspaceFilter = WorkspaceFilter()
+    @State private var switcherOpen = false
 
     enum Pane: Hashable {
         case capture, inbox, flagged, archive, trash, search, tags, history
@@ -38,6 +39,38 @@ struct RootView: View {
             HistoryView(model: model)
                 .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
                 .tag(Pane.history)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    switcherOpen = true
+                } label: {
+                    Image(systemName: "command")
+                }
+            }
+        }
+        .sheet(isPresented: $switcherOpen) {
+            if let store = model.store {
+                QuickSwitcher(
+                    store: store,
+                    onNote: { id in
+                        model.openNote(id: id)
+                        selection = .capture
+                    },
+                    onTag: { tag in
+                        model.tagFilter = tag
+                        selection = .inbox
+                    },
+                    onWorkspace: { ws in
+                        if let f = store.workspaceFilter(ws) {
+                            model.workspaceFilter = f
+                            selection = .inbox
+                        }
+                    },
+                    onAction: { id in
+                        model.run(actionID: id)
+                    })
+            }
         }
         .onChange(of: model.requestedPane) { _, pane in
             if let pane { selection = pane }

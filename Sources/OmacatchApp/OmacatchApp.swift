@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import OmacatchCore
 
 @main
@@ -26,6 +27,8 @@ final class AppModel: ObservableObject {
     @Published var searchSeed = ""
     /// Set when a URL command lands; RootView reacts (pane switch).
     @Published var requestedPane: RootPane?
+    @Published var tagFilter: String?
+    @Published var workspaceFilter: WorkspaceFilter?
     /// Coalescer handle for derived data; content never waits on it.
     private var coalescer: DerivedDataCoalescer?
 
@@ -76,6 +79,35 @@ final class AppModel: ObservableObject {
             searchSeed = query
             requestedPane = .search
         }
+    }
+
+    /// The quick switcher's note jump: adopt the note into the editor.
+    func openNote(id: String) {
+        openCapture()
+        if let note = try? store?.note(id: id) {
+            capture = CaptureSession(store: store, coalescer: coalescer,
+                                     existingID: note.id,
+                                     existingContent: note.content)
+        }
+    }
+
+    /// Run an action against the current capture note.
+    func run(actionID: String) {
+        openCapture()
+        guard let store, let session = capture else { return }
+        let runner = ActionRunner(
+            store: store,
+            copy: { text in
+                UIPasteboard.general.string = text
+            },
+            share: { text in
+                NotificationCenter.default.post(
+                    name: .init("omacatch.share"), object: text)
+            },
+            open: { url in
+                UIApplication.shared.open(url)
+            })
+        _ = try? runner.run(actionID: actionID, noteID: session.noteID)
     }
 }
 

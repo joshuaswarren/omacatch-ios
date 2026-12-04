@@ -116,3 +116,12 @@ extension NoteStore {
         return content
     }
 }
+
+extension NoteStore {
+    /// All tag names, alphabetical (the quick switcher's tag source).
+    public func allTagNames() throws -> [String] {
+        return try queryRaw("SELECT name FROM tags ORDER BY name", []) { row in
+            row.text(0)
+        }
+    }
+}
