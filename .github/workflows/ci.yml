@@ -25,6 +25,22 @@ jobs:
         run: swift build --target OmacatchCore
       - name: Persistence contract tests
         run: swift test
+      - name: Spawn the sync server + run the live-sync integration
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p /tmp/omacatch-e2e
+          printf 'e2e-test-token\n' > /tmp/omacatch-e2e/token
+          echo '{}' > /tmp/omacatch-e2e/state.json
+          curl -sL -o /tmp/omacatch-e2e/omacatch_sync.py \
+            https://raw.githubusercontent.com/joshuaswarren/omacatch/feat/m4-live-tailnet-sync/server/omacatch_sync.py
+          python3 /tmp/omacatch-e2e/omacatch_sync.py \
+            --token-file /tmp/omacatch-e2e/token \
+            --state /tmp/omacatch-e2e/state.json \
+            --host 127.0.0.1 --port 18647 &
+          sleep 1
+          OMACATCH_E2E_SERVER=http://127.0.0.1:18647/v1/sync \
+          OMACATCH_E2E_TOKEN_FILE=/tmp/omacatch-e2e/token \
+          swift test --filter LiveSyncServerTests
 
   brand:
     runs-on: ubuntu-latest
