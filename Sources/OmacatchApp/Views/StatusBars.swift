@@ -1,6 +1,6 @@
 #if canImport(SwiftUI)
 import SwiftUI
-import OmaspoolCore
+import OmacatchCore
 
 /// The bottom bar: live char + word count + the sync state badge. Hidden
 /// while the keyboard is up on Duo - the editor owns 100% of the screen.
