@@ -97,13 +97,7 @@ final class AppModel: ObservableObject {
     /// New-Note-After evaluation on foreground return (#8996): same open
     /// path as launch, reusing the retained lastOpen note.
     func reactivate() {
-        // New-Note-After on foreground: retain the live note, drop the
-        // session, and re-run the open path - the timeout gate in the
-        // session init then decides reuse vs fresh.
-        if let capture, let store,
-           let note = try? store.note(id: capture.noteID) {
-            lastOpen = (note.id, note.content, note.modified)
-        }
+        retainLastOpen()
         capture = nil
         openCapture()
     }
