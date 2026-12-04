@@ -132,7 +132,7 @@ struct SettingsView: View {
 
     init(store: NoteStore) {
         self.storePath = store.path
-        let loaded = AppSettings.loadSettings(path: store.path)
+        let loaded = NoteStore.loadSettings(path: store.path)
         _settings = State(initialValue: loaded)
         _timeoutIndex = State(initialValue: Self.timeoutChoices
             .firstIndex { $0 == loaded.newNoteAfterSeconds } ?? 3)
@@ -160,7 +160,6 @@ struct SettingsView: View {
             }
             Section("Sync (your tailnet server)") {
                 TextField("Server URL", text: $serverURL)
-                    .keyboardType(.URL)
                     .autocorrectionDisabled()
                 TextField("Token file path", text: $tokenPath)
                     .autocorrectionDisabled()
