@@ -12,6 +12,9 @@ struct OmacatchApp: App {
             // keystroke. No home screen stops the capture.
             RootView(model: model)
                 .onAppear { model.openCapture() }
+                .onOpenURL { url in
+                    model.handle(url: url)
+                }
         }
     }
 }
@@ -20,6 +23,9 @@ struct OmacatchApp: App {
 final class AppModel: ObservableObject {
     @Published var store: NoteStore?
     @Published var capture: CaptureSession?
+    @Published var searchSeed = ""
+    /// Set when a URL command lands; RootView reacts (pane switch).
+    @Published var requestedPane: RootPane?
     /// Coalescer handle for derived data; content never waits on it.
     private var coalescer: DerivedDataCoalescer?
 
@@ -34,6 +40,41 @@ final class AppModel: ObservableObject {
         }
         if capture == nil {
             capture = CaptureSession(store: store, coalescer: coalescer)
+        }
+    }
+
+    /// omacatch:// commands. Every parameter is data applied through the
+    /// same committed store path as typing; nothing here executes code.
+    func handle(url: URL) {
+        guard let command = URLScheme.parse(url) else { return }
+        openCapture()
+        switch command {
+        case .create(let text):
+            capture = CaptureSession(store: store, coalescer: coalescer,
+                                     initial: text)
+            requestedPane = .capture
+        case .open(let id):
+            if let note = try? store?.note(id: id) {
+                capture = CaptureSession(store: store, coalescer: coalescer,
+                                         existingID: note.id,
+                                         existingContent: note.content)
+                requestedPane = .capture
+            }
+        case .append(let id, let text):
+            if let note = try? store?.note(id: id) {
+                let joined = (note.content as NSString).appending(text) as String
+                try? store?.commitKeystroke(noteID: id, content: joined)
+                coalescer?.schedule(noteID: id, content: joined)
+            }
+        case .prepend(let id, let text):
+            if let note = try? store?.note(id: id) {
+                let joined = text + note.content
+                try? store?.commitKeystroke(noteID: id, content: joined)
+                coalescer?.schedule(noteID: id, content: joined)
+            }
+        case .search(let query):
+            searchSeed = query
+            requestedPane = .search
         }
     }
 }
@@ -54,14 +95,27 @@ final class CaptureSession: ObservableObject {
         }
     }
 
-    init(store: NoteStore?, coalescer: DerivedDataCoalescer?) {
+    init(store: NoteStore?, coalescer: DerivedDataCoalescer?,
+         initial: String = "") {
         self.store = store
         self.coalescer = coalescer
         self.noteID = UUID().uuidString
-        self.content = ""
+        self.content = initial
         if let store {
             _ = try? store.createNote(id: noteID)
+            if !initial.isEmpty {
+                try? store.commitKeystroke(noteID: noteID, content: initial)
+                coalescer?.schedule(noteID: noteID, content: initial)
+            }
         }
+    }
+
+    /// Adopt an existing note (the omacatch://open flow).
+    convenience init(store: NoteStore?, coalescer: DerivedDataCoalescer?,
+                     existingID: String, existingContent: String) {
+        self.init(store: store, coalescer: coalescer)
+        self.noteID = existingID
+        self.content = existingContent
     }
 }
 

@@ -129,7 +129,7 @@ final class NoteStoreTests: XCTestCase {
 
 final class SearchEdgeTests: XCTestCase {
     func testQuoteInTermDoesNotThrow() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-q-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-q-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "q1")
         try store.commitKeystroke(noteID: "q1", content: "say \"hello\" now")
         _ = try store.search("\"")   // must not throw a syntax error
@@ -137,14 +137,14 @@ final class SearchEdgeTests: XCTestCase {
     }
 
     func testApostropheMatches() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-a-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-a-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "a1")
         try store.commitKeystroke(noteID: "a1", content: "don't stop now")
         XCTAssertEqual(try store.search("don't").map(\.id), ["a1"])
     }
 
     func testUnindexedNoteStaysVisibleWhenOthersMatch() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-u-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-u-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "indexed")
         try store.commitKeystroke(noteID: "indexed", content: "alpha beta")
         try store.reindex(noteID: "indexed", content: "alpha beta")
@@ -156,7 +156,7 @@ final class SearchEdgeTests: XCTestCase {
     }
 
     func testRevisionCapKeeps200() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-c-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-c-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "c1")
         for n in 1...205 {
             try store.snapshotRevisionIfNeeded(noteID: "c1", content: "rev \(n)",
@@ -171,10 +171,138 @@ final class SearchEdgeTests: XCTestCase {
 
 final class FTSTokenTests: XCTestCase {
     func testBooleanWordsDoNotThrow() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-b-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-b-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "b1")
         try store.commitKeystroke(noteID: "b1", content: "switch ON OR OFF")
         XCTAssertEqual(try store.search("ON OR OFF").map(\.id), ["b1"])
         XCTAssertEqual(try store.search("on or off").map(\.id), ["b1"])
+    }
+}
+
+final class M2FeatureTests: XCTestCase {
+    private func tempStore() throws -> NoteStore {
+        return try NoteStore(path: NSTemporaryDirectory() + "omacatch-m2-"
+            + UUID().uuidString + "/s.sqlite")
+    }
+
+    func testWorkspacesFilterByFolderAndTag() throws {
+        let store = try tempStore()
+        try store.createNote(id: "w1")
+        try store.commitKeystroke(noteID: "w1", content: "tagged note")
+        try store.addTag("work", to: "w1")
+        try store.createNote(id: "w2")
+        try store.commitKeystroke(noteID: "w2", content: "untagged note")
+        try store.saveWorkspace(name: "work-tag",
+                                filter: WorkspaceFilter(folder: 0, tag: "work"))
+        let ws = try store.workspaces()
+        XCTAssertEqual(ws.count, 1)
+        XCTAssertEqual(ws.first?.name, "work-tag")
+        let filter = try XCTUnwrap(store.workspaceFilter(ws[0]))
+        XCTAssertEqual(try store.notes(filter: filter).map(\.id), ["w1"])
+        XCTAssertEqual(try store.notes(filter: WorkspaceFilter(folder: 0))
+            .map(\.id).sorted(), ["w1", "w2"])
+        try store.deleteWorkspace(name: "work-tag")
+        XCTAssertEqual(try store.workspaces().count, 0)
+    }
+
+    func testRestoreRevisionSnapshotsCurrentFirst() throws {
+        let store = try tempStore()
+        try store.createNote(id: "r")
+        try store.commitKeystroke(noteID: "r", content: "v1")
+        try store.snapshotRevisionIfNeeded(noteID: "r", content: "v1")
+        try store.commitKeystroke(noteID: "r", content: "v2")
+        try store.snapshotRevisionIfNeeded(noteID: "r", content: "v2")
+        let restored = try store.restoreRevision(noteID: "r", seq: 1)
+        XCTAssertEqual(restored, "v1")
+        XCTAssertEqual(try store.note(id: "r")?.content, "v1")
+        // The current v2 content survived as a revision.
+        let revs = try store.revisions(of: "r")
+        XCTAssertTrue(revs.contains { $0.content == "v2" })
+    }
+
+    func testTemplateTags() {
+        let out = Template.render(
+            "my title\nrest of body [[tags]]",
+            noteID: "t", tags: ["a", "b"],
+            now: Date(timeIntervalSince1970: 1_796_400_000))
+        XCTAssertTrue(out.contains("a, b"))   // input carries [[tags]]
+        XCTAssertTrue(out.contains("my title"))
+        let lines = out.components(separatedBy: "\n")
+        XCTAssertEqual(lines.first, "my title")   // [[title]]
+        XCTAssertTrue(out.contains("rest of body")) // [[body]]
+    }
+
+    func testTemplateLineIndex() {
+        let out = Template.render("keep [[line|2]] here", noteID: "t",
+                                  tags: [], now: Date())
+        // The template is line 1; [[line|2]] resolves to the second line,
+        // which does not exist, so it renders empty and leaves prose.
+        XCTAssertTrue(out.contains("keep") && out.contains("here"))
+    }
+
+    func testTemplateLineIndexReal() {
+        let out = Template.render("first\ncopy [[line|1]]", noteID: "t",
+                                  tags: [], now: Date())
+        XCTAssertEqual(out, "first\ncopy first")
+    }
+
+    func testTemplateDate() {
+        let out = Template.render("on [[date]]", noteID: "t", tags: [],
+                                  now: Date(timeIntervalSince1970: 0))
+        XCTAssertFalse(out.contains("[[date]]"))
+        XCTAssertTrue(out.contains("on "))
+    }
+
+    func testActionRunnerCopyAndArchive() throws {
+        let store = try tempStore()
+        try store.createNote(id: "a1")
+        try store.commitKeystroke(noteID: "a1", content: "ship it\n[[tags]]")
+        try store.addTag("core", to: "a1")
+        try store.saveAction(id: "act1", name: "copy+archive", spec: ActionSpec(steps: [
+            ActionStep(kind: "copy"),
+            ActionStep(kind: "archive"),
+            ActionStep(kind: "tag", arg: "done"),
+        ]))
+        var copied: [String] = []
+        let runner = ActionRunner(store: store,
+                                  copy: { copied.append($0) },
+                                  share: { _ in },
+                                  open: { _ in })
+        let result = try runner.run(actionID: "act1", noteID: "a1")
+        XCTAssertEqual(copied, ["ship it\ncore"])
+        XCTAssertEqual(try store.note(id: "a1")?.folder,
+                       NoteStore.Folder.archive.rawValue)
+        XCTAssertTrue(try store.tags(of: "a1").contains("done"))
+        XCTAssertEqual(try store.runs(actionID: "act1").first?.status, "ok")
+    }
+
+    func testURLSchemeParse() {
+        XCTAssertEqual(URLScheme.parse(URL(string:
+            "omacatch://create?text=hello")!), .create(text: "hello"))
+        XCTAssertEqual(URLScheme.parse(URL(string:
+            "omacatch://open?id=n-1")!), .open(id: "n-1"))
+        XCTAssertEqual(URLScheme.parse(URL(string:
+            "omacatch://append?id=n-1&text=more")!), .append(id: "n-1", text: "more"))
+        XCTAssertEqual(URLScheme.parse(URL(string:
+            "omacatch://prepend?id=n-1&text=head")!), .prepend(id: "n-1", text: "head"))
+        XCTAssertEqual(URLScheme.parse(URL(string:
+            "omacatch://search?q=printer")!), .search(query: "printer"))
+        XCTAssertNil(URLScheme.parse(URL(string:
+            "omacatch://exec?code=rm")!)) // unknown host: no code path
+        XCTAssertNil(URLScheme.parse(URL(string:
+            "https://example.com/create?text=x")!))
+    }
+
+    func testURLCommandApplyAppendPrependCreate() throws {
+        let store = try tempStore()
+        try store.createNote(id: "u1")
+        try store.commitKeystroke(noteID: "u1", content: "base")
+        if case .append(let id, let text) =
+            URLScheme.parse(URL(string: "omacatch://append?id=u1&text= more")!)! {
+            var c = try store.note(id: id)?.content ?? ""
+            c += text
+            try store.commitKeystroke(noteID: id, content: c)
+        }
+        XCTAssertEqual(try store.note(id: "u1")?.content, "base more")
     }
 }

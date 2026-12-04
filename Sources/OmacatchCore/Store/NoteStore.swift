@@ -145,6 +145,23 @@ public final class NoteStore {
             """)
             to = 1
         }
+        if to < 2 {
+            try exec("CREATE TABLE workspaces(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, spec TEXT NOT NULL)")
+            try exec("CREATE TABLE actions(id TEXT PRIMARY KEY, name TEXT NOT NULL, group_id TEXT, sort INTEGER NOT NULL DEFAULT 0, spec TEXT NOT NULL, icon TEXT)")
+            try exec("CREATE TABLE action_groups(id TEXT PRIMARY KEY, name TEXT NOT NULL, parent_id TEXT, sort INTEGER NOT NULL DEFAULT 0)")
+            try exec("""
+            CREATE TABLE runs(
+                id TEXT PRIMARY KEY,
+                action_id TEXT NOT NULL REFERENCES actions(id) ON DELETE CASCADE,
+                note_id TEXT,
+                started REAL NOT NULL,
+                status TEXT NOT NULL,
+                log TEXT NOT NULL DEFAULT '',
+                duration_ms INTEGER NOT NULL DEFAULT 0)
+            """)
+            to = 2
+        }
+
         if to != current {
             try bindExec("INSERT INTO schema_migrations(version, applied_at) VALUES(?, ?)",
                          [.int(Int64(to)), .double(Date().timeIntervalSince1970)])
@@ -335,7 +352,7 @@ public final class NoteStore {
         }
     }
 
-    private func prepare(_ sql: String, _ binds: [Value]) throws -> OpaquePointer? {
+    func prepare(_ sql: String, _ binds: [Value]) throws -> OpaquePointer? {
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(handle, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else {
             throw StoreError.exec(sql, String(cString: sqlite3_errmsg(handle)))
@@ -351,7 +368,7 @@ public final class NoteStore {
         return stmt
     }
 
-    private func bindExec(_ sql: String, _ binds: [Value]) throws {
+    func bindExec(_ sql: String, _ binds: [Value]) throws {
         let stmt = try prepare(sql, binds)
         defer { sqlite3_finalize(stmt) }
         guard sqlite3_step(stmt) == SQLITE_DONE else {
@@ -359,12 +376,12 @@ public final class NoteStore {
         }
     }
 
-    private func scalar(_ sql: String, _ binds: [Value] = []) throws -> String {
+    func scalar(_ sql: String, _ binds: [Value] = []) throws -> String {
         return try scalarOptional(sql, binds) ?? ""
     }
 
     /// First column of the first row; nil when the query returns no row.
-    private func scalarOptional(_ sql: String, _ binds: [Value] = []) throws -> String? {
+    func scalarOptional(_ sql: String, _ binds: [Value] = []) throws -> String? {
         let stmt = try prepare(sql, binds)
         defer { sqlite3_finalize(stmt) }
         guard sqlite3_step(stmt) == SQLITE_ROW else {
@@ -376,7 +393,7 @@ public final class NoteStore {
         return sqlite3_column_text(stmt, 0).map { String(cString: $0) }
     }
 
-    private func queryNotes(_ sql: String, _ binds: [Value]) throws -> [Note] {
+    func queryNotes(_ sql: String, _ binds: [Value]) throws -> [Note] {
         let stmt = try prepare(sql, binds)
         defer { sqlite3_finalize(stmt) }
         var out: [Note] = []
@@ -393,7 +410,7 @@ public final class NoteStore {
         return out
     }
 
-    private func queryRaw<T>(_ sql: String, _ binds: [Value],
+    func queryRaw<T>(_ sql: String, _ binds: [Value],
                              _ map: (Row) -> T) throws -> [T] {
         let stmt = try prepare(sql, binds)
         defer { sqlite3_finalize(stmt) }
@@ -412,7 +429,7 @@ public final class NoteStore {
     }
 }
 
-private func columnText(_ stmt: OpaquePointer?, _ i: Int32) -> String {
+func columnText(_ stmt: OpaquePointer?, _ i: Int32) -> String {
     sqlite3_column_text(stmt, i).map { String(cString: $0) } ?? ""
 }
 
