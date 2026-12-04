@@ -285,9 +285,13 @@ public final class NoteStore {
     public func search(_ term: String) throws -> [Note] {
         var ids = Set<String>()
         let tokens = term.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .map(String.init)
+            .map { $0.lowercased().replacingOccurrences(of: "\"", with: "") }
         if !tokens.isEmpty {
-            let match = tokens.map { $0 + "*" }.joined(separator: " ")
+            // Quote each token as a phrase with a prefix star: bare
+            // uppercase OR/AND/NOT would parse as boolean operators and a
+            // stray star throws. A quoted phrase with a trailing star is
+            // prefix matching, always safe.
+            let match = tokens.map { "\"\($0)\"*" }.joined(separator: " ")
             let ftsIDs = try queryRaw(
                 "SELECT notes.id FROM fts JOIN notes ON notes.id = fts.note_id "
                 + "WHERE fts MATCH ?", [.text(match)]) { row in row.text(0) }
