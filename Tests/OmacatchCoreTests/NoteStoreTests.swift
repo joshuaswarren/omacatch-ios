@@ -446,8 +446,9 @@ final class SyncBootstrapTests: XCTestCase {
         // settings change (or disabled sync) survives reactivation.
         XCTAssertFalse(SyncBootstrap.apply(storePath: storePath,
                                            bootstrapURL: URL(fileURLWithPath: boot)))
-        settings.syncToken = "changed-by-hand"
-        NoteStore.saveSettings(settings, path: storePath)
+        var changed = settings
+        changed.syncToken = "changed-by-hand"
+        NoteStore.saveSettings(changed, path: storePath)
         XCTAssertFalse(SyncBootstrap.apply(storePath: storePath,
                                            bootstrapURL: URL(fileURLWithPath: boot)))
         XCTAssertEqual(NoteStore.loadSettings(path: storePath).syncToken,
