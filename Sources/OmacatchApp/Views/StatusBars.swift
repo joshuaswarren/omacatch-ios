@@ -48,7 +48,9 @@ final class SyncBadge: ObservableObject {
 
     func bind(_ sync: LiveSync) {
         sync.onState = { [weak self] state in
-            DispatchQueue.main.async { self?.state = state }
+            MainActor.assumeIsolated {
+                self?.state = state
+            }
         }
     }
 }
