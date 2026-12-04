@@ -9,17 +9,17 @@ import FoundationNetworking
 /// ci.yml). Skips unless OMACATCH_E2E_SERVER + OMACATCH_E2E_TOKEN_FILE
 /// are set.
 final class LiveSyncServerTests: XCTestCase {
-    private func authorizedGet(_ url: URL, token: String) throws -> String {
+    private func authorizedGet(_ url: URL, token: String) async throws -> String {
         var req = URLRequest(url: url)
         req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        let (data, resp) = try URLSession.shared.data(for: req)
+        let (data, resp) = try await URLSession.shared.data(for: req)
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
             throw SyncError.http((resp as? HTTPURLResponse)?.statusCode ?? 0, "")
         }
         return String(data: data, encoding: .utf8) ?? ""
     }
 
-    func testFullRoundTripThroughRealServer() throws {
+    func testFullRoundTripThroughRealServer() async throws {
         guard let env = ProcessInfo.processInfo.environment["OMACATCH_E2E_SERVER"],
               let url = URL(string: env) else {
             throw XCTSkip("no e2e server")
@@ -37,8 +37,8 @@ final class LiveSyncServerTests: XCTestCase {
         sync.schedulePush()
         var seen = false
         for _ in 0..<16 {
-            Thread.sleep(forTimeInterval: 0.5)
-            let bundle = try authorizedGet(url, token: "e2e-test-token")
+                try await Task.sleep(nanoseconds: 500_000_000)
+            let bundle = try await authorizedGet(url, token: "e2e-test-token")
             if bundle.contains("typed on iPhone") { seen = true; break }
         }
         XCTAssertTrue(seen, "the pushed note never reached the server bundle")
@@ -47,7 +47,7 @@ final class LiveSyncServerTests: XCTestCase {
         // store through the desktop-identical LWW path.
         try store.commitKeystroke(noteID: "phone-1", content: "edited locally")
         sync.schedulePush()
-        Thread.sleep(forTimeInterval: 3)
+        try await Task.sleep(nanoseconds: 3_000_000_000)
         XCTAssertEqual(try store.note(id: "phone-1")?.content, "edited locally",
                        "the local edit must survive the sync round trip")
     }
