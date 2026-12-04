@@ -118,7 +118,9 @@ public final class LiveSync: @unchecked Sendable {
                 throw SyncError.badPayload("not a bundle")
             }
             let summary = try SyncBundle.merge(merged, into: store)
-            onState?(.ok(Date()))
+            DispatchQueue.main.async { [weak self] in
+                self?.onState?(.ok(Date()))
+            }
             _ = (summary.created, summary.updated, summary.conflicted)
         } catch let error as SyncError {
             // 304 handling: URLSession throws nothing; the server answers

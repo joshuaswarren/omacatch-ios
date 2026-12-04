@@ -49,13 +49,10 @@ final class SyncBadge: ObservableObject, @unchecked Sendable {
     @Published var state: LiveSync.SyncState = .idle
 
     func bind(_ sync: LiveSync) {
+        // LiveSync already hops to the main queue, so this plain closure
+        // never crosses an actor boundary.
         sync.onState = { [weak self] state in
-            // The sync engine fires from a background queue; hop to the
-            // main actor instead of assumeIsolated (which would crash if
-            // the state ever landed off-main).
-            Task { @MainActor in
-                self?.state = state
-            }
+            self?.state = state
         }
     }
 }
