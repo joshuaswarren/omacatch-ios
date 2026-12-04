@@ -49,6 +49,5 @@ struct CaptureWidget: Widget {
         #endif
     }
 }
-
 #endif
 #endif

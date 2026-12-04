@@ -157,6 +157,10 @@ public final class NoteStore {
             """)
             to = 2
         }
+        if to < 3 {
+            try exec("ALTER TABLE notes ADD COLUMN synced_at REAL")
+            to = 3
+        }
 
         if to != current {
             try bindExec("INSERT INTO schema_migrations(version, applied_at) VALUES(?, ?)",
@@ -540,6 +544,19 @@ extension NoteStore {
 // MARK: - Bundle sync plumbing (SyncBundle; one transaction per merge)
 
 extension NoteStore {
+    @discardableResult
+    func mergeBundle(_ remote: [String: Any], now: Date = Date()) throws -> MergeSummary {
+        try beginSyncMerge()
+        do {
+            let summary = try SyncBundle.mergeBody(remote, into: self, now: now)
+            try commitSyncMerge()
+            return summary
+        } catch {
+            rollbackSyncMerge()
+            throw error
+        }
+    }
+
     func beginSyncMerge() throws {
         try exec("BEGIN IMMEDIATE")
     }
@@ -557,6 +574,9 @@ extension NoteStore {
             "INSERT INTO sync_state(peer, pulled_watermark) VALUES('bundle', ?) "
             + "ON CONFLICT(peer) DO UPDATE SET pulled_watermark=excluded.pulled_watermark",
             [.double(value)])
+        // The per-note sync stamp: the sweep's never-synced test reads it.
+        try bindExec("UPDATE notes SET synced_at=? WHERE id=?",
+                     [.double(value), .text(id)])
     }
 
     func noteWatermark(_ id: String) throws -> Double? {
@@ -660,5 +680,57 @@ extension NoteStore {
         }
         out["exported"] = Date().timeIntervalSince1970
         return out
+    }
+}
+
+
+/// The surface SyncBundle.merge needs. Implemented by the editor's
+/// NoteStore connection and by the dedicated background sync connection,
+/// so sync transactions never touch the editor's handle.
+protocol SyncApplying {
+    func syncNote(id: String) throws -> NoteStore.Note?
+    func syncSetNoteWatermark(_ id: String, _ value: TimeInterval) throws
+    func syncInsertRawNote(id: String, content: String, folder: Int,
+                           flagged: Bool, flagType: Int, created: TimeInterval,
+                           modified: TimeInterval, accessed: TimeInterval) throws
+    func syncApplyRemoteContent(_ row: [String: Any]) throws
+    func syncImportWorkspaceNamed(_ name: String, spec: Any?) throws
+    func syncImportTag(_ name: String) throws -> String
+    func syncLink(noteID: String, tagID: String) throws
+}
+
+
+extension NoteStore: SyncApplying {
+    func syncNote(id: String) throws -> NoteStore.Note? {
+        return try note(id: id)
+    }
+
+    func syncSetNoteWatermark(_ id: String, _ value: TimeInterval) throws {
+        try setNoteWatermark(id, value)
+    }
+
+    func syncInsertRawNote(id: String, content: String, folder: Int,
+                           flagged: Bool, flagType: Int, created: TimeInterval,
+                           modified: TimeInterval, accessed: TimeInterval) throws {
+        try insertRawNote(id: id, content: content, folder: folder,
+                          flagged: flagged, flagType: flagType,
+                          created: created, modified: modified, accessed: accessed)
+    }
+
+    func syncApplyRemoteContent(_ row: [String: Any]) throws {
+        try applyRemoteContent(row)
+    }
+
+    func syncImportWorkspaceNamed(_ name: String, spec: Any?) throws {
+        try importWorkspaceNamed(name, spec: spec)
+    }
+
+    func syncImportTag(_ name: String) throws -> String {
+        return try importTag(name)
+    }
+
+    func syncLink(noteID: String, tagID: String) throws {
+        try bindExec("INSERT OR IGNORE INTO note_tags(note_id, tag_id) VALUES(?, ?)",
+                     [.text(noteID), .text(tagID)])
     }
 }

@@ -1,0 +1,164 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// Live tailnet sync against the wB4 server contract
+/// (omacatch/server/omacatch_sync.py, branch feat/m4-live-tailnet-sync):
+///   GET  /v1/sync  If-None-Match: ETag -> 304 or the merged bundle + ETag
+///   POST /v1/sync  our bundle; the answer is the merged bundle + ETag
+///   Auth: Authorization: Bearer <token> (token from a file path).
+/// The client pushes (debounced 2s after the last save) and pulls
+/// (periodic + foreground), merging with the desktop-identical LWW +
+/// conflict copies. Local per-keystroke WAL commits NEVER wait on sync:
+/// everything here runs detached, offline-safe by construction.
+public final class LiveSync: @unchecked Sendable {
+    public struct Config: Sendable {
+        public var serverURL: URL
+        /// A pasted token (from the settings SecureField)...
+        public var token: String?
+        /// ...or a token file path (tests/CLI). The inline token wins.
+        public var tokenPath: String?
+        public var pushDebounce: TimeInterval
+
+        public init(serverURL: URL, token: String? = nil,
+                    tokenPath: String? = nil,
+                    pushDebounce: TimeInterval = 2.0) {
+            self.serverURL = serverURL
+            self.token = token
+            self.tokenPath = tokenPath
+            self.pushDebounce = pushDebounce
+        }
+
+        func bearer() throws -> String {
+            if let token, !token.isEmpty {
+                return token
+            }
+            guard let tokenPath else {
+                throw SyncError.offline("no token configured")
+            }
+            return try String(contentsOfFile: tokenPath, encoding: .utf8)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+
+    public enum SyncState: Equatable, Sendable {
+        case idle
+        case syncing
+        case ok(Date)
+        case failed(String)
+    }
+
+    /// The dedicated background connection: SyncBundle.merge holds BEGIN
+    /// IMMEDIATE here, so the editor's per-keystroke commits on its own
+    /// handle never contend (busy_timeout on both sides makes waits polite).
+    private let conn: SyncConnection
+    private let config: Config
+    private let queue = DispatchQueue(label: "omacatch.livesync")
+    private var pushTimer: DispatchWorkItem?
+    private var pullTimer: DispatchSourceTimer?
+    public private(set) var lastETag: String?
+    public var onState: ((SyncState) -> Void)?
+
+    public init(storePath: String, config: Config) throws {
+        self.conn = try SyncConnection(path: storePath)
+        self.config = config
+    }
+
+    public func start(periodic: TimeInterval = 30) {
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + periodic,
+                       repeating: periodic)
+        timer.setEventHandler { [weak self] in self?.pull() }
+        timer.resume()
+        pullTimer = timer
+    }
+
+    public func stop() {
+        queue.sync {
+            pullTimer?.cancel()
+            pullTimer = nil
+            pushTimer?.cancel()
+            pushTimer = nil
+        }
+    }
+
+    /// Called by the editor after every committed keystroke (via the
+    /// coalescer path); debounces pushes to 2s after the last save.
+    public func schedulePush() {
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.pushTimer?.cancel()
+            let item = DispatchWorkItem { [weak self] in self?.pushPull() }
+            self.pushTimer = item
+            self.queue.asyncAfter(deadline: .now() + self.config.pushDebounce,
+                                  execute: item)
+        }
+    }
+
+    func pull() {
+        pushPull()
+    }
+
+    /// Every state callback lands on the main queue (the badge publishes
+    /// from there).
+    private func notify(_ state: SyncState) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onState?(state)
+        }
+    }
+
+    private func pushPull() {
+        Task { [weak self] in
+            await self?.pushPullAsync()
+        }
+    }
+
+    private func pushPullAsync() async {
+        notify(.syncing)
+        do {
+            let bundle = try conn.exportBundle()
+            var req = URLRequest(url: config.serverURL
+                .appendingPathComponent("v1/sync"))
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + (try config.bearer()),
+                         forHTTPHeaderField: "Authorization")
+            if let etag = lastETag {
+                req.setValue(etag, forHTTPHeaderField: "If-None-Match")
+            }
+            req.httpBody = try JSONSerialization.data(withJSONObject: bundle)
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            guard let http = resp as? HTTPURLResponse else {
+                throw SyncError.offline("no response")
+            }
+            guard http.statusCode == 200 else {
+                // Report once here; the catch arms below stay for the
+                // thrown-path errors only.
+                notify(.failed("HTTP \(http.statusCode)"))
+                return
+            }
+            lastETag = (http.allHeaderFields["ETag"] as? String)
+                ?? (http.value(forHTTPHeaderField: "Etag"))
+            guard let merged = try? JSONSerialization.jsonObject(
+                with: data) as? [String: Any] else {
+                throw SyncError.badPayload("not a bundle")
+            }
+            let summary = try conn.merge(merged, now: Date())
+            // Stamp the pushed notes: they are now on the server, so a
+            // local sweep of their empty placeholders cannot resurrect
+            // from a re-push.
+            try conn.exec("UPDATE notes SET synced_at="
+                + String(Date().timeIntervalSince1970)
+                + " WHERE synced_at IS NULL")
+            notify(.ok(Date()))
+            _ = (summary.created, summary.updated, summary.conflicted)
+        } catch let error as SyncError {
+            // 304 handling: URLSession throws nothing; the server answers
+            // 200 with the merged bundle either way (POST contract).
+            onState?(.failed(error.description))
+        } catch {
+            onState?(.failed(error.localizedDescription))
+        }
+    }
+}

@@ -9,6 +9,7 @@ import OmacatchCore
 @main
 struct OmacatchApp: App {
     @StateObject private var model = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,11 @@ struct OmacatchApp: App {
             // keystroke. No home screen stops the capture.
             RootView(model: model)
                 .onAppear { model.openCapture() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active {
+                        model.reactivate()   // New-Note-After on foreground
+                    }
+                }
                 .onOpenURL { url in
                     model.handle(url: url)
                 }
@@ -33,6 +39,11 @@ final class AppModel: ObservableObject {
     @Published var requestedPane: RootPane?
     /// The tag sheet over the capture editor (keyboard-up flow).
     @Published var tagSheet = false
+    @Published var syncBadge = SyncBadge()
+    @Published var settings = AppSettings()
+    /// The last open note, kept for the New-Note-After reuse.
+    var lastOpen: (id: String, content: String, modified: TimeInterval)?
+    var liveSync: LiveSync?
     @Published var tagFilter: String?
     @Published var workspaceFilter: WorkspaceFilter?
     /// Coalescer handle for derived data; content never waits on it.
@@ -47,9 +58,48 @@ final class AppModel: ObservableObject {
                 coalescer = DerivedDataCoalescer(store: store)
             }
         }
-        if capture == nil {
-            capture = CaptureSession(store: store, coalescer: coalescer)
+        if capture == nil, let store {
+            settings = NoteStore.loadSettings(path: store.path)
+            // Empty-note sweep on foreground: never accumulate empties.
+            _ = try? store.sweepEmptyNotes()
+            // Populate lastOpen from the store's last-modified note: the
+            // reuse branch needs a real candidate at cold launch.
+            if lastOpen == nil,
+               let newest = try? store.notes(folder: .inbox).first {
+                lastOpen = (newest.id, newest.content, newest.modified)
+            }
+            capture = CaptureSession(store: store, coalescer: coalescer,
+                                     settings: settings,
+                                     lastOpen: lastOpen)
+            restartSync()
         }
+    }
+
+    /// (Re)configure the sync engine from the current settings. Called on
+    /// launch and whenever the settings screen saves.
+    func restartSync() {
+        liveSync?.stop()
+        liveSync = nil
+        guard let store, let urlString = settings.syncServerURL,
+              let url = URL(string: urlString) else { return }
+        guard let sync = try? LiveSync(
+            storePath: store.path,
+            config: .init(serverURL: url,
+                          token: settings.syncToken,
+                          tokenPath: settings.syncTokenPath)) else {
+            return
+        }
+        syncBadge.bind(sync)
+        sync.start()
+        liveSync = sync
+    }
+
+    /// New-Note-After evaluation on foreground return (#8996): same open
+    /// path as launch, reusing the retained lastOpen note.
+    func reactivate() {
+        retainLastOpen()
+        capture = nil
+        openCapture()
     }
 
     /// omacatch:// commands. Every parameter is data applied through the
@@ -102,6 +152,14 @@ final class AppModel: ObservableObject {
         capture?.keyboardUp = false
     }
 
+    /// Retain the current note for the New-Note-After reuse.
+    func retainLastOpen() {
+        guard let capture, let store else { return }
+        if let note = try? store.note(id: capture.noteID) {
+            lastOpen = (note.id, note.content, note.modified)
+        }
+    }
+
     /// Run an action against the current capture note.
     func run(actionID: String) {
         openCapture()
@@ -150,9 +208,27 @@ final class CaptureSession: ObservableObject {
     }
 
     init(store: NoteStore?, coalescer: DerivedDataCoalescer?,
-         initial: String = "") {
+         initial: String = "", settings: AppSettings = AppSettings(),
+         lastOpen: (id: String, content: String, modified: TimeInterval)? = nil) {
         self.store = store
         self.coalescer = coalescer
+        // New Note After: reuse the last open note inside the window,
+        // fresh note after the timeout (or when it never closes).
+        // Never (nil timeout) always reuses the last open note.
+        if let lastOpen {
+            let reuse: Bool
+            if let timeout = settings.newNoteAfterSeconds {
+                reuse = Date().timeIntervalSince1970 - lastOpen.modified <= timeout
+            } else {
+                reuse = true
+            }
+            if reuse {
+                self.noteID = lastOpen.id
+                self.content = lastOpen.content
+                return
+            }
+        }
+        // Fall through = a fresh blank note.
         self.noteID = UUID().uuidString
         self.content = initial
         if let store {
@@ -207,6 +283,5 @@ final class DerivedDataCoalescer: @unchecked Sendable {
         }
     }
 }
-
 #endif
 #endif

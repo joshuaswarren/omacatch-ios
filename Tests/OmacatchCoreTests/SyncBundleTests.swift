@@ -47,7 +47,7 @@ final class SyncBundleTests: XCTestCase {
                        "created": 100.0, "modified": 200.0, "accessed": 200.0]],
             "tags": [], "note_tags": [], "workspaces": [],
         ]
-        let summary = try SyncBundle.merge(remote, into: local)
+        let summary = try local.mergeBundle(remote)
         XCTAssertEqual(summary.created, 1)
         XCTAssertEqual(try local.note(id: "r1")?.content, "from desktop")
     }
@@ -65,7 +65,7 @@ final class SyncBundleTests: XCTestCase {
             "tags": [], "note_tags": [], "workspaces": [],
         ]
         let now = Date(timeIntervalSince1970: 400)
-        let summary = try SyncBundle.merge(remote, into: local, now: now)
+        let summary = try local.mergeBundle(remote, now: now)
         XCTAssertEqual(summary.conflicted, 1)
         XCTAssertEqual(summary.updated, 1)
         XCTAssertEqual(try local.note(id: "d1")?.content, "remote newer")
@@ -88,7 +88,7 @@ final class SyncBundleTests: XCTestCase {
                        "created": 50.0, "modified": 100.0, "accessed": 100.0]],
             "tags": [], "note_tags": [], "workspaces": [],
         ]
-        let summary = try SyncBundle.merge(remote, into: local, now: Date())
+        let summary = try local.mergeBundle(remote, now: Date())
         XCTAssertEqual(summary.updated, 0)
         XCTAssertEqual(summary.conflicted, 1)
         XCTAssertEqual(try local.note(id: "d2")?.content, "local newer")
@@ -108,7 +108,7 @@ final class SyncBundleTests: XCTestCase {
                        "created": 100.0, "modified": 100.0, "accessed": 100.0]],
             "tags": [], "note_tags": [], "workspaces": [],
         ]
-        let summary = try SyncBundle.merge(remote, into: local)
+        let summary = try local.mergeBundle(remote)
         XCTAssertEqual(summary.created, 0)
         XCTAssertEqual(summary.conflicted, 0)
         XCTAssertEqual(summary.updated, 0)
@@ -135,7 +135,7 @@ final class SyncBundleTests: XCTestCase {
             ],
             "tags": [], "note_tags": [], "workspaces": [],
         ]
-        XCTAssertThrowsError(try SyncBundle.merge(remote, into: local))
+        XCTAssertThrowsError(try local.mergeBundle(remote))
         XCTAssertNotNil(try local.note(id: "keep"))
         XCTAssertNil(try local.note(id: "good1"), "the earlier insert rolled back")
         XCTAssertNil(try local.note(id: "poison"))
@@ -158,7 +158,7 @@ final class SyncBundleTests: XCTestCase {
             "workspaces": [["id": "ws-remote", "name": "shared",
                             "spec": "{\"folder\": 1}"]],
         ]
-        _ = try SyncBundle.merge(remote, into: local)
+        _ = try local.mergeBundle(remote)
         // Union by name: the local tag survives, the remote tag joins, and
         // both now sit on the note.
         let tags = try local.tags(of: "u1")
@@ -179,7 +179,7 @@ final class SyncBundleTests: XCTestCase {
         try remoteStore.commitKeystroke(noteID: "sym", content: "symmetric",
                                         at: 100)
         let bundle = try SyncBundle.export(remoteStore)
-        let first = try SyncBundle.merge(bundle, into: local)
+        let first = try local.mergeBundle(bundle)
         XCTAssertEqual(first.created, 1)
         // The bundle is pure JSON round-tripped through the file path the
         // desktop syncs over - the second merge must accept it identically.
@@ -187,7 +187,7 @@ final class SyncBundleTests: XCTestCase {
             withJSONObject: bundle, options: [.sortedKeys])
         let reread = try JSONSerialization.jsonObject(with: data)
             as! [String: Any]
-        let second = try SyncBundle.merge(reread, into: local)
+        let second = try local.mergeBundle(reread)
         XCTAssertEqual(second.created, 0)
         XCTAssertEqual(second.updated, 0)
         XCTAssertEqual(second.conflicted, 0)
