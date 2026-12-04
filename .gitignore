@@ -1,5 +1,5 @@
 .build/
-.build-old-omaspool/
+.build-old/
 *.ipa
 *.xcodeproj/xcuserdata/
 .DS_Store
