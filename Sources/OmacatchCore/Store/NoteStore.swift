@@ -539,3 +539,130 @@ extension NoteStore {
         return true
     }
 }
+
+
+// MARK: - Bundle sync plumbing (SyncBundle; one transaction per merge)
+
+extension NoteStore {
+    func beginSyncMerge() throws {
+        try exec("BEGIN IMMEDIATE")
+    }
+
+    func commitSyncMerge() throws {
+        try exec("COMMIT")
+    }
+
+    func rollbackSyncMerge() {
+        try? exec("ROLLBACK")
+    }
+
+    func setNoteWatermark(_ id: String, _ value: TimeInterval) throws {
+        try bindExec(
+            "INSERT INTO sync_state(peer, pulled_watermark) VALUES('bundle', ?) "
+            + "ON CONFLICT(peer) DO UPDATE SET pulled_watermark=excluded.pulled_watermark",
+            [.double(value)])
+    }
+
+    func noteWatermark(_ id: String) throws -> Double? {
+        let row = try scalarOptional(
+            "SELECT pulled_watermark FROM sync_state WHERE peer='bundle'")
+        return row.flatMap(Double.init)
+    }
+
+    /// Insert a remote row verbatim (all the bundle's fields).
+    func insertRemoteRow(_ row: [String: Any]) throws {
+        let id = row["id"] as? String ?? UUID().uuidString
+        let content = row["content"] as? String ?? ""
+        let folder = row["folder"] as? Int ?? 0
+        let flagged = ((row["flagged"] as? Int) ?? 0) != 0
+        let flagType = row["flag_type"] as? Int ?? 0
+        let created = row["created"] as? Double ?? Date().timeIntervalSince1970
+        let modified = row["modified"] as? Double ?? created
+        let accessed = row["accessed"] as? Double ?? Date().timeIntervalSince1970
+        try bindExec(
+            "INSERT INTO notes(id, content, folder, flagged, flag_type, created, modified, accessed) "
+            + "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+            [.text(id), .text(content), .int(Int64(folder)),
+             .int(flagged ? 1 : 0), .int(Int64(flagType)),
+             .double(created), .double(modified), .double(accessed)])
+    }
+
+    /// The winner content lands on the existing row (LWW apply).
+    func applyRemoteContent(_ row: [String: Any]) throws {
+        guard let id = row["id"] as? String else { return }
+        try bindExec(
+            "UPDATE notes SET content=?, folder=?, flagged=?, flag_type=?, modified=? WHERE id=?",
+            [.text(row["content"] as? String ?? ""),
+             .int(Int64(row["folder"] as? Int ?? 0)),
+             .int(((row["flagged"] as? Int) ?? 0) != 0 ? 1 : 0),
+             .int(Int64(row["flag_type"] as? Int ?? 0)),
+             .double(row["modified"] as? Double ?? 0), .text(id)])
+    }
+
+    /// A conflict copy: the loser's fields, prefixed content.
+    func insertRawNote(id: String, content: String, folder: Int, flagged: Bool,
+                       flagType: Int, created: TimeInterval,
+                       modified: TimeInterval, accessed: TimeInterval) throws {
+        try bindExec(
+            "INSERT INTO notes(id, content, folder, flagged, flag_type, created, modified, accessed) "
+            + "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+            [.text(id), .text(content), .int(Int64(folder)),
+             .int(flagged ? 1 : 0), .int(Int64(flagType)),
+             .double(created), .double(modified), .double(accessed)])
+    }
+
+    func importWorkspaceNamed(_ name: String, spec: Any?) throws {
+        let id = "ws:" + name
+        let specText: String
+        if let s = spec as? String {
+            specText = s
+        } else if let d = spec {
+            specText = String(data: try JSONSerialization.data(withJSONObject: d),
+                              encoding: .utf8) ?? "{}"
+        } else {
+            specText = "{}"
+        }
+        try bindExec(
+            "INSERT INTO workspaces(id, name, spec) VALUES(?, ?, ?) "
+            + "ON CONFLICT(name) DO NOTHING",
+            [.text(id), .text(name), .text(specText)])
+    }
+
+    func importTag(_ name: String) throws -> String {
+        let existing = try scalarOptional("SELECT id FROM tags WHERE name=?",
+                                          [.text(name)])
+        if let existing { return existing }
+        let tagID = UUID().uuidString
+        try bindExec("INSERT INTO tags(id, name) VALUES(?, ?)",
+                     [.text(tagID), .text(name)])
+        return tagID
+    }
+
+    /// The full export in the desktop's omacatch-sync/1 shape.
+    func exportBundle() throws -> [String: Any] {
+        var out: [String: Any] = [:]
+        out["format"] = SyncBundle.format
+        out["notes"] = try queryRaw(
+            "SELECT * FROM notes ORDER BY modified", []) { row in
+            ["id": row.text(0), "content": row.text(1),
+             "folder": Int(row.int(4)), "flagged": row.int(2),
+             "flag_type": Int(row.int(3)),
+             "created": row.double(5), "modified": row.double(6),
+             "accessed": row.double(7)]
+        }
+        out["tags"] = try queryRaw("SELECT id, name FROM tags", []) { row in
+            ["id": row.text(0), "name": row.text(1)]
+        }
+        out["note_tags"] = try queryRaw(
+            "SELECT nt.note_id, t.name AS tag_name FROM note_tags nt "
+            + "JOIN tags t ON t.id = nt.tag_id", []) { row in
+            ["note_id": row.text(0), "tag_name": row.text(1)]
+        }
+        out["workspaces"] = try queryRaw(
+            "SELECT id, name, spec FROM workspaces", []) { row in
+            ["id": row.text(0), "name": row.text(1), "spec": row.text(2)]
+        }
+        out["exported"] = Date().timeIntervalSince1970
+        return out
+    }
+}
