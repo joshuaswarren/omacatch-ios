@@ -108,7 +108,7 @@ public final class ActionRunner {
                     log.append("open skipped (no url)")
                 }
             case "export":
-                let name = "omaspool-export-\(noteID).txt"
+                let name = "omacatch-export-\(noteID).txt"
                 let url = FileManager.default.temporaryDirectory
                     .appendingPathComponent(name)
                 try? rendered.write(to: url, atomically: true, encoding: .utf8)

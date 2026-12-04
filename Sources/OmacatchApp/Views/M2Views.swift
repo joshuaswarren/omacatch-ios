@@ -1,5 +1,5 @@
 import SwiftUI
-import OmaspoolCore
+import OmacatchCore
 
 /// Milestone 2 surfaces: the tags chip bar, the workspace picker, the
 /// history viewer with one-tap restore, and the action runner.

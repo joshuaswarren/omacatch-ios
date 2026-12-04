@@ -129,7 +129,7 @@ final class NoteStoreTests: XCTestCase {
 
 final class SearchEdgeTests: XCTestCase {
     func testQuoteInTermDoesNotThrow() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-q-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-q-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "q1")
         try store.commitKeystroke(noteID: "q1", content: "say \"hello\" now")
         _ = try store.search("\"")   // must not throw a syntax error
@@ -137,14 +137,14 @@ final class SearchEdgeTests: XCTestCase {
     }
 
     func testApostropheMatches() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-a-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-a-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "a1")
         try store.commitKeystroke(noteID: "a1", content: "don't stop now")
         XCTAssertEqual(try store.search("don't").map(\.id), ["a1"])
     }
 
     func testUnindexedNoteStaysVisibleWhenOthersMatch() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-u-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-u-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "indexed")
         try store.commitKeystroke(noteID: "indexed", content: "alpha beta")
         try store.reindex(noteID: "indexed", content: "alpha beta")
@@ -156,7 +156,7 @@ final class SearchEdgeTests: XCTestCase {
     }
 
     func testRevisionCapKeeps200() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-c-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-c-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "c1")
         for n in 1...205 {
             try store.snapshotRevisionIfNeeded(noteID: "c1", content: "rev \(n)",
@@ -171,7 +171,7 @@ final class SearchEdgeTests: XCTestCase {
 
 final class FTSTokenTests: XCTestCase {
     func testBooleanWordsDoNotThrow() throws {
-        let store = try NoteStore(path: NSTemporaryDirectory() + "omaspool-b-" + UUID().uuidString + "/s.sqlite")
+        let store = try NoteStore(path: NSTemporaryDirectory() + "omacatch-b-" + UUID().uuidString + "/s.sqlite")
         try store.createNote(id: "b1")
         try store.commitKeystroke(noteID: "b1", content: "switch ON OR OFF")
         XCTAssertEqual(try store.search("ON OR OFF").map(\.id), ["b1"])
@@ -181,7 +181,7 @@ final class FTSTokenTests: XCTestCase {
 
 final class M2FeatureTests: XCTestCase {
     private func tempStore() throws -> NoteStore {
-        return try NoteStore(path: NSTemporaryDirectory() + "omaspool-m2-"
+        return try NoteStore(path: NSTemporaryDirectory() + "omacatch-m2-"
             + UUID().uuidString + "/s.sqlite")
     }
 
