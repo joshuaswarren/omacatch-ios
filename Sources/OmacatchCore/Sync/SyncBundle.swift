@@ -111,6 +111,7 @@ public enum SyncBundle {
             return (id, content, Int(folder), Int(flagged), Int(flagType),
                     created, modified, accessed)
         }
+        var applied: [AppliedNote] = []
         for rrow in rows {
             let strict = try strictRow(rrow)
             let rid = strict.id
@@ -118,13 +119,38 @@ public enum SyncBundle {
             let rmod = strict.modified
             if let local = try store.syncNote(id: rid) {
                 if local.content == rcontent {
-                    try store.syncSetNoteWatermark(rid,
-                        max(local.modified, rmod))
+                    // The stamp is what the PEER stores for this note —
+                    // rmod, never max(): stamping a higher local modified
+                    // would over-claim `base` on the next push and let our
+                    // later edit fast-forward over a real peer change.
+                    try store.syncSetNoteWatermark(rid, rmod)
                     continue
                 }
-                // Divergence: deterministic LWW on (modified, id). The ids
-                // are equal here, so the comparison is the modified stamp;
-                // ties keep local.
+                // Fast-forward checks (the server #7 contract, mirrored):
+                // `base` is the version both sides last agreed on.
+                //   remote FF: the peer moved base forward and our copy
+                //              never touched it -> take the row outright.
+                //   local FF:  our copy moved and the peer still sits at
+                //              base -> our edit stands; the stale remote
+                //              is a version we already synced, so copying
+                //              it aside would mint a spurious "conflict".
+                let base = try store.syncNoteSyncedAt(rid) ?? 0
+                if rmod > base && local.modified <= base {
+                    try store.syncApplyRemoteContent(rrow)
+                    try store.syncSetNoteWatermark(rid, rmod)
+                    applied.append(AppliedNote(id: rid, content: rcontent,
+                                               modified: rmod))
+                    updated += 1
+                    continue
+                }
+                if local.modified > base && rmod <= base {
+                    try store.syncSetNoteWatermark(rid, rmod)
+                    continue
+                }
+                // True divergence (both moved past base, or no base):
+                // deterministic LWW on (modified, id). The ids are equal
+                // here, so the comparison is the modified stamp; ties
+                // keep local.
                 let winnerIsRemote = (rmod, rid) > (local.modified, rid)
                 let loser: LocalMirror = winnerIsRemote
                     ? LocalMirror(from: local)
@@ -136,18 +162,24 @@ public enum SyncBundle {
                     folder: loser.folder, flagged: loser.flagged,
                     flagType: loser.flagType, created: loser.created,
                     modified: loser.modified, accessed: now.timeIntervalSince1970)
+                applied.append(AppliedNote(id: copyID, content: copyContent,
+                                           modified: loser.modified))
                 conflicted += 1
                 if winnerIsRemote {
                     try store.syncApplyRemoteContent(rrow)
+                    applied.append(AppliedNote(id: rid, content: rcontent,
+                                               modified: rmod))
                     updated += 1
                 }
-                try store.syncSetNoteWatermark(rid, max(local.modified, rmod))
+                try store.syncSetNoteWatermark(rid, rmod)
             } else {
                 try store.syncInsertRawNote(id: strict.id, content: strict.content,
                     folder: strict.folder, flagged: strict.flagged != 0,
                     flagType: strict.flagType, created: strict.created,
                     modified: strict.modified, accessed: strict.accessed)
                 try store.syncSetNoteWatermark(rid, rmod)
+                applied.append(AppliedNote(id: rid, content: strict.content,
+                                           modified: rmod))
                 created += 1
             }
         }
@@ -170,7 +202,7 @@ public enum SyncBundle {
             try store.syncLink(noteID: noteID, tagID: tagID)
         }
         return MergeSummary(created: created, conflicted: conflicted,
-                            updated: updated)
+                            updated: updated, applied: applied)
     }
 
     static func conflictTitle(_ content: String, now: Date) -> String {
@@ -187,6 +219,18 @@ public struct MergeSummary: Equatable, Sendable {
     public var created: Int
     public var conflicted: Int
     public var updated: Int
+    /// Every note the merge inserted or overwrote — including conflict
+    /// copies — so FTS and the in-memory index can land the new content
+    /// after the merge transaction commits.
+    public var applied: [AppliedNote]
+
+    public init(created: Int, conflicted: Int, updated: Int,
+                applied: [AppliedNote] = []) {
+        self.created = created
+        self.conflicted = conflicted
+        self.updated = updated
+        self.applied = applied
+    }
 }
 
 /// The loser side of a divergence, either mirrored from the local row or

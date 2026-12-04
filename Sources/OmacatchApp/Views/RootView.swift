@@ -161,6 +161,7 @@ struct RootView: View {
             if let store = model.store {
                 QuickSwitcher(
                     store: store,
+                    index: model.searchIndex,
                     onNote: { id in
                         model.openNote(id: id)
                         selection = .capture
@@ -318,6 +319,14 @@ struct SearchView: View {
 
     private func reload() {
         guard let store = model.store else { return }
+        // The in-memory index answers word-prefix queries in microseconds
+        // at 10k notes; an empty term (the old LIKE '%%' behavior — newest
+        // notes first) and the not-yet-built index fall back to the store.
+        if model.searchIndex.isPopulated && !term.isEmpty {
+            rows = (try? store.notes(ids: model.searchIndex.query(term)))
+                ?? []
+            return
+        }
         rows = (try? store.search(term)) ?? []
     }
 }
@@ -343,7 +352,7 @@ struct HistoryView: View {
     private func reload() {
         guard let store = model.store else { return }
         if noteID == nil {
-            noteID = (try? store.notes(folder: .inbox))?.first?.id
+            noteID = (try? store.newestNote(folder: .inbox))?.id
         }
         entries = (try? store.revisions(of: noteID ?? "")) ?? []
     }

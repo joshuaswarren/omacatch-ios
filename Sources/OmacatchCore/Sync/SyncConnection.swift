@@ -78,6 +78,17 @@ final class SyncConnection: SyncApplying {
         return rows.first
     }
 
+    func syncNoteSyncedAt(_ id: String) throws -> Double? {
+        let stmt = try prepare("SELECT synced_at FROM notes WHERE id=?",
+                               [.text(id)])
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_step(stmt) == SQLITE_ROW,
+              sqlite3_column_type(stmt, 0) != SQLITE_NULL else {
+            return nil
+        }
+        return sqlite3_column_double(stmt, 0)
+    }
+
     func syncSetNoteWatermark(_ id: String, _ value: TimeInterval) throws {
         try exec(
             "INSERT INTO sync_state(peer, pulled_watermark) VALUES('bundle', "
@@ -181,12 +192,20 @@ final class SyncConnection: SyncApplying {
     func exportBundle() throws -> [String: Any] {
         var out: [String: Any] = [:]
         out["format"] = SyncBundle.format
+        // `base` rides along on every previously-synced note: the server's
+        // #7 fast-forward check takes our edit outright when we edited the
+        // version it stores, instead of minting a spurious conflict copy.
         out["notes"] = try queryRows("SELECT * FROM notes ORDER BY modified", []) { row in
-            ["id": row.text(0), "content": row.text(1),
-             "folder": Int(row.int(4)), "flagged": row.int(2),
-             "flag_type": Int(row.int(3)),
-             "created": row.double(5), "modified": row.double(6),
-             "accessed": row.double(7)]
+            var note: [String: Any] =
+                ["id": row.text(0), "content": row.text(1),
+                 "folder": Int(row.int(4)), "flagged": row.int(2),
+                 "flag_type": Int(row.int(3)),
+                 "created": row.double(5), "modified": row.double(6),
+                 "accessed": row.double(7)]
+            if !row.isNull(13) {   // synced_at
+                note["base"] = row.double(13)
+            }
+            return note
         }
         out["tags"] = try queryRows("SELECT id, name FROM tags", []) { row in
             ["id": row.text(0), "name": row.text(1)]
@@ -215,17 +234,41 @@ final class SyncConnection: SyncApplying {
         return out
     }
 
+    /// Refresh one note's FTS row on THIS connection — called after the
+    /// merge commit, never inside its transaction (reindex opens its own).
+    func reindexNote(id: String, content: String) throws {
+        let del = try prepare("DELETE FROM fts WHERE note_id=?", [.text(id)])
+        defer { sqlite3_finalize(del) }
+        guard sqlite3_step(del) == SQLITE_DONE else {
+            throw NoteStore.StoreError.step("reindex",
+                String(cString: sqlite3_errmsg(handle)))
+        }
+        let ins = try prepare("INSERT INTO fts(note_id, content) VALUES(?, ?)",
+                              [.text(id), .text(content)])
+        defer { sqlite3_finalize(ins) }
+        guard sqlite3_step(ins) == SQLITE_DONE else {
+            throw NoteStore.StoreError.step("reindex",
+                String(cString: sqlite3_errmsg(handle)))
+        }
+    }
+
     func merge(_ remote: [String: Any], now: Date = Date()) throws
         -> MergeSummary {
         try exec("BEGIN IMMEDIATE")
+        let summary: MergeSummary
         do {
-            let summary = try SyncBundle.mergeBody(remote, into: self, now: now)
+            summary = try SyncBundle.mergeBody(remote, into: self, now: now)
             try exec("COMMIT")
-            return summary
         } catch {
             try? exec("ROLLBACK")
             throw error
         }
+        // Applied rows land in FTS after commit; a pulled edit that never
+        // reindexed would stay invisible to store.search until retyped.
+        for a in summary.applied {
+            try? reindexNote(id: a.id, content: a.content)
+        }
+        return summary
     }
 }
 
@@ -236,4 +279,7 @@ struct SyncRow {
     }
     func int(_ i: Int32) -> Int64 { sqlite3_column_int64(stmt, i) }
     func double(_ i: Int32) -> TimeInterval { sqlite3_column_double(stmt, i) }
+    func isNull(_ i: Int32) -> Bool {
+        sqlite3_column_type(stmt, i) == SQLITE_NULL
+    }
 }

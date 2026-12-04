@@ -46,8 +46,18 @@ final class AppModel: ObservableObject {
     var liveSync: LiveSync?
     @Published var tagFilter: String?
     @Published var workspaceFilter: WorkspaceFilter?
+    /// The in-memory search index: built off the launch lane, kept warm by
+    /// the coalescer (local typing) and the merge callback (pulled edits).
+    let searchIndex = NoteSearchIndex()
     /// Coalescer handle for derived data; content never waits on it.
     private var coalescer: DerivedDataCoalescer?
+
+    init() {
+        // The session binds at init, not onAppear: the focused compose
+        // editor is inside the first rendered frame — no "Store
+        // unavailable" paint, no second pass to attach the keyboard.
+        openCapture()
+    }
 
     func openCapture() {
         if store == nil {
@@ -55,7 +65,8 @@ final class AppModel: ObservableObject {
                                                in: .userDomainMask).first!
             store = try? NoteStore(path: dir.appendingPathComponent("omacatch/store.sqlite").path)
             if let store {
-                coalescer = DerivedDataCoalescer(store: store)
+                coalescer = DerivedDataCoalescer(store: store,
+                                                 index: searchIndex)
             }
         }
         if capture == nil, let store {
@@ -66,18 +77,31 @@ final class AppModel: ObservableObject {
                                           bundle: .module) {
                 settings = NoteStore.loadSettings(path: store.path)
             }
-            // Empty-note sweep on foreground: never accumulate empties.
-            _ = try? store.sweepEmptyNotes()
-            // Populate lastOpen from the store's last-modified note: the
-            // reuse branch needs a real candidate at cold launch.
+            // Populate lastOpen from the newest inbox note — a LIMIT 1
+            // read, never the whole list (10k rows ~ tens of ms).
             if lastOpen == nil,
-               let newest = try? store.notes(folder: .inbox).first {
+               let newest = try? store.newestNote(folder: .inbox) {
                 lastOpen = (newest.id, newest.content, newest.modified)
             }
             capture = CaptureSession(store: store, coalescer: coalescer,
                                      settings: settings,
                                      lastOpen: lastOpen)
-            restartSync()
+            // Hygiene + index + sync come off the launch path: the editor
+            // is already bound; these join the run loop afterwards. The
+            // sweep never gates the first keystroke, and the index build
+            // reads every note exactly once on a background lane.
+            let index = searchIndex
+            DispatchQueue.global(qos: .utility).async { [store, index] in
+                let removed = (try? store.sweepEmptyNotes()) ?? []
+                for id in removed {
+                    index.remove(id: id)
+                }
+                if !index.isPopulated,
+                   let rows = try? store.allSearchRows() {
+                    index.replaceAll(rows)
+                }
+            }
+            Task { @MainActor [weak self] in self?.restartSync() }
         }
     }
 
@@ -94,6 +118,9 @@ final class AppModel: ObservableObject {
                           token: settings.syncToken,
                           tokenPath: settings.syncTokenPath)) else {
             return
+        }
+        sync.onAppliedNotes = { [weak self] applied in
+            self?.searchIndex.upsertAll(applied)
         }
         syncBadge.bind(sync)
         sync.start()
@@ -255,16 +282,20 @@ final class CaptureSession: ObservableObject {
     }
 }
 
-/// Derived data (the FTS index, revisions) refreshes on a 50 ms idle path.
-/// It never touches the content row: the keystroke path owns that.
+/// Derived data (the FTS index, revisions, the in-memory search index)
+/// refreshes on a 50 ms idle path. It never touches the content row: the
+/// keystroke path owns that.
 final class DerivedDataCoalescer: @unchecked Sendable {
     private let store: NoteStore
+    private let index: NoteSearchIndex?
     private let queue = DispatchQueue(label: "omacatch.coalescer")
     private var pending: [String: String] = [:]
     private var workItem: DispatchWorkItem?
 
-    init(store: NoteStore, idle: TimeInterval = 0.05) {
+    init(store: NoteStore, index: NoteSearchIndex?,
+         idle: TimeInterval = 0.05) {
         self.store = store
+        self.index = index
     }
 
     func schedule(noteID: String, content: String) {
@@ -286,6 +317,10 @@ final class DerivedDataCoalescer: @unchecked Sendable {
         for (id, content) in batch {
             try? store.reindex(noteID: id, content: content)
             try? store.snapshotRevisionIfNeeded(noteID: id, content: content)
+            if let index, let note = try? store.note(id: id) {
+                index.upsert(id: id, content: content,
+                             modified: note.modified)
+            }
         }
     }
 }

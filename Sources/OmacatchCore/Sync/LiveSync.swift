@@ -59,6 +59,10 @@ public final class LiveSync: @unchecked Sendable {
     private var pullTimer: DispatchSourceTimer?
     public private(set) var lastETag: String?
     public var onState: ((SyncState) -> Void)?
+    /// The merge's applied rows (created, updated, conflict copies),
+    /// reported off the merge lane so the in-memory index lands pulled
+    /// edits without a store re-read.
+    public var onAppliedNotes: (([AppliedNote]) -> Void)?
 
     public init(storePath: String, config: Config) throws {
         self.conn = try SyncConnection(path: storePath)
@@ -147,10 +151,13 @@ public final class LiveSync: @unchecked Sendable {
             let summary = try conn.merge(merged, now: Date())
             // Stamp the pushed notes: they are now on the server, so a
             // local sweep of their empty placeholders cannot resurrect
-            // from a re-push.
-            try conn.exec("UPDATE notes SET synced_at="
-                + String(Date().timeIntervalSince1970)
-                + " WHERE synced_at IS NULL")
+            // from a re-push. The stamp is the note's own `modified` —
+            // `synced_at` doubles as the `base` the next push sends, and a
+            // wall-clock value would over-claim it past the server's real
+            // stored version and mask a genuine conflict.
+            try conn.exec(
+                "UPDATE notes SET synced_at=modified WHERE synced_at IS NULL")
+            onAppliedNotes?(summary.applied)
             notify(.ok(Date()))
             _ = (summary.created, summary.updated, summary.conflicted)
         } catch let error as SyncError {
