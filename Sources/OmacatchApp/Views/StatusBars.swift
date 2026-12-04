@@ -48,7 +48,10 @@ final class SyncBadge: ObservableObject {
 
     func bind(_ sync: LiveSync) {
         sync.onState = { [weak self] state in
-            MainActor.assumeIsolated {
+            // The sync engine fires from a background queue; hop to the
+            // main actor instead of assumeIsolated (which would crash if
+            // the state ever landed off-main).
+            Task { @MainActor in
                 self?.state = state
             }
         }
