@@ -49,10 +49,10 @@ final class AppModel: ObservableObject {
                 coalescer = DerivedDataCoalescer(store: store)
             }
         }
-        if capture == nil {
-            let settings = AppSettings.loadSettings(path: store!.path)
+        if capture == nil, let store {
+            let settings = NoteStore.loadSettings(path: store.path)
             // Empty-note sweep on foreground: never accumulate empties.
-            _ = try? store?.sweepEmptyNotes()
+            _ = try? store.sweepEmptyNotes()
             capture = CaptureSession(store: store, coalescer: coalescer,
                                      settings: settings)
             if let urlString = settings.syncServerURL,
