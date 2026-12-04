@@ -8,6 +8,71 @@ import OmacatchCore
 /// gesture away but never block the hero flow.
 typealias RootPane = RootView.Pane
 
+/// The tab bar hides only while the capture editor actually holds focus.
+enum KeyboardHider {
+    static func isTyping(_ session: CaptureSession?) -> Visibility {
+        // Keyboard up = the tab bar hides (the editor owns the screen).
+        #if os(iOS)
+        return (session?.keyboardUp ?? false) ? Visibility.hidden : Visibility.automatic
+        #else
+        return Visibility.automatic
+        #endif
+    }
+}
+
+#if os(iOS)
+struct TagSheet: View {
+    let store: NoteStore
+    let noteID: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var tags: [String] = []
+    @State private var newTag = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Tags on this note") {
+                    ForEach(tags, id: \.self) { tag in
+                        Button(role: .destructive) {
+                            try? store.removeTag(tag, from: noteID)
+                            reload()
+                        } label: {
+                            Label(tag, systemImage: "tag").foregroundColor(.primary)
+                        }
+                    }
+                    if tags.isEmpty {
+                        Text("none yet").foregroundColor(.secondary)
+                    }
+                }
+                Section("Add") {
+                    TextField("tag name", text: $newTag)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            let name = newTag.trimmingCharacters(in: .whitespaces)
+                            guard !name.isEmpty else { return }
+                            try? store.addTag(name, to: noteID)
+                            newTag = ""
+                            reload()
+                        }
+                }
+            }
+            .navigationTitle("Tags")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .onAppear { reload() }
+    }
+
+    private func reload() {
+        tags = (try? store.tags(of: noteID)) ?? []
+    }
+}
+#endif
+
 private var trailingPlacement: ToolbarItemPlacement {
 #if os(iOS)
     return .topBarTrailing
@@ -29,8 +94,34 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $selection) {
             CaptureEditorView(session: model.capture)
+                #if os(iOS)
+                .toolbar(KeyboardHider.isTyping(model.capture), for: .tabBar)
+                #endif
+                .toolbar {
+                    #if os(iOS)
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Button {
+                            model.tagSheet = true
+                        } label: {
+                            Label("Tag", systemImage: "tag")
+                        }
+                        Spacer()
+                        Button("Done") {
+                            model.collapseKeyboard()
+                        }
+                    }
+                    #endif
+                }
                 .tabItem { Label("Capture", systemImage: "square.and.pencil") }
                 .tag(Pane.capture)
+                #if os(iOS)
+                .sheet(isPresented: Binding(get: { model.tagSheet ?? false },
+                                            set: { model.tagSheet = $0 })) {
+                    if let store = model.store, let id = model.capture?.noteID {
+                        TagSheet(store: store, noteID: id)
+                    }
+                }
+                #endif
             NoteListView(model: model, folder: .inbox)
                 .tabItem { Label("Inbox", systemImage: "tray") }
                 .tag(Pane.inbox)
@@ -98,22 +189,39 @@ struct CaptureEditorView: View {
     // outlives the view (the model holds it), so a plain let is enough.
     let session: CaptureSession?
     @FocusState private var focused: Bool
+    #if os(iOS)
+    @State private var tagSheet = false
+    #endif
 
     var body: some View {
         Group {
             if let session {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    // The editor is the screen: with the keyboard up nothing
+                    // else competes - the tab bar hides and the tag bar
+                    // collapses into a slim keyboard accessory.
                     TextEditor(text: Binding(
                         get: { session.content },
                         set: { session.content = $0 }))
                         .focused($focused)
-                        .onAppear { focused = true }
+                        .onAppear {
+                            focused = true
+                            session.keyboardUp = true
+                        }
+                        .onChange(of: focused) { _, up in
+                            session.keyboardUp = up
+                        }
+                        .onReceive(session.$keyboardUp) { up in
+                            focused = up
+                        }
                         .padding(8)
-                    if let store = session.store {
+                    #if os(iOS)
+                    if !focused, let store = session.store {
                         TagBarView(store: store, noteID: session.noteID)
                             .padding(.horizontal, 12)
                             .padding(.bottom, 8)
                     }
+                    #endif
                 }
             } else {
                 Text("Store unavailable").foregroundColor(.secondary)
@@ -123,6 +231,7 @@ struct CaptureEditorView: View {
 }
 
 /// The note list for one folder; `folder == nil` shows the flagged overlay.
+/// (Block kept for the next doc comment.)
 struct NoteListView: View {
     @ObservedObject var model: AppModel
     let folder: NoteStore.Folder?
