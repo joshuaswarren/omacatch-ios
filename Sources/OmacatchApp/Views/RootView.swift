@@ -51,8 +51,8 @@ struct CaptureEditorView: View {
         Group {
             if let session {
                 TextEditor(text: Binding(
-                    get: { session?.content ?? "" },
-                    set: { session?.content = $0 }))
+                    get: { session.content },
+                    set: { session.content = $0 }))
                     .focused($focused)
                     .onAppear { focused = true }
                     .padding(8)
