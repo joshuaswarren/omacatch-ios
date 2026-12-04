@@ -1,0 +1,4 @@
+module OmacatchCore {
+header "OmacatchCore-Swift.h"
+export *
+}

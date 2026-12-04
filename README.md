@@ -1,6 +1,6 @@
-# Omaspool for iPhone
+# Omacatch for iPhone
 
-A native SwiftUI companion app for [Omaspool](https://github.com/joshuaswarren/omaspool),
+A native SwiftUI companion app for [Omacatch](https://github.com/joshuaswarren/omacatch),
 the Omarchy capture tool. One store, one contract: **every keystroke you type
 is committed to SQLite (WAL, synchronous FULL) before it reaches the screen,
 so a force-kill, a crash, or a reboot loses zero characters.**
@@ -10,7 +10,7 @@ your own tailnet to your own machine.
 
 ## Clean-room provenance
 
-Omaspool is an independent implementation. It was written from a written
+Omacatch is an independent implementation. It was written from a written
 specification of behaviors this project wanted (crash-proof per-keystroke
 persistence, tags, version history, a capture-first editor), with no
 reference application code, assets, or resources involved at any point.
@@ -19,12 +19,12 @@ third-party product name out of the tree.
 
 ## What ships in this repo
 
-- **OmaspoolCore** — the store (SQLite WAL + FULL, per-keystroke commits,
+- **OmacatchCore** — the store (SQLite WAL + FULL, per-keystroke commits,
   50 ms derived-data coalescer for the FTS index and revision snapshots),
   tags, folders (Inbox / Flagged / Archive / Trash), search, version
   history, and the sync client contract (push/pull by modified watermark,
   last-writer-wins with conflict copies — additive, never destructive).
-- **OmaspoolApp** — the SwiftUI app: launches straight into the capture
+- **OmacatchApp** — the SwiftUI app: launches straight into the capture
   editor, then Inbox / Flagged / Archive / Trash / Search / History.
 - **CaptureShareExtension** — capture selected text from the share sheet.
 - **CaptureWidgets** — WidgetKit capture tiles (home screen and lock

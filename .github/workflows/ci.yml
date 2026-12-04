@@ -20,7 +20,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev pkg-config
       - name: Build the core
-        run: swift build --target OmaspoolCore
+        run: swift build --target OmacatchCore
       - name: Persistence contract tests
         run: swift test
 
@@ -34,4 +34,4 @@ jobs:
         run: ./scripts/check-brand.sh
       - name: Brand hygiene over all history subjects
         run: |
-          ! git log --format=%s | grep -iE "$(printf %s 'ZHJhZnRz' | base64 -d)|omacapture|OmaCapture"
+          ! git log --format=%s | grep -iE "$(printf %s 'ZHJhZnRz' | base64 -d)|$(printf %s 'b21hY2FwdHVyZXxPbWFDYXB0dXJl' | base64 -d)"

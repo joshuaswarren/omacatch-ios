@@ -6,33 +6,28 @@ import PackageDescription
 // verify the persistence core and its tests.
 #if os(Linux)
 let uiTargets: [Target] = []
-let coreDeps: [Target.Dependency] = ["CSQLite"]
+let products: [Product] = [
+    .library(name: "OmacatchCore", targets: ["OmacatchCore"]),
+]
 #else
 let uiTargets: [Target] = [
-    .target(name: "OmaspoolApp", dependencies: ["OmaspoolCore"],
-            path: "Sources/OmaspoolApp",
+    .target(name: "OmacatchApp", dependencies: ["OmacatchCore"],
+            path: "Sources/OmacatchApp",
             resources: [.process("Resources")]),
-    .target(name: "CaptureShareExtension", dependencies: ["OmaspoolCore"],
+    .target(name: "CaptureShareExtension", dependencies: ["OmacatchCore"],
             path: "Sources/CaptureShareExtension"),
-    .target(name: "CaptureWidgets", dependencies: ["OmaspoolCore"],
+    .target(name: "CaptureWidgets", dependencies: ["OmacatchCore"],
             path: "Sources/CaptureWidgets"),
 ]
+let products: [Product] = [
+    .library(name: "OmacatchCore", targets: ["OmacatchCore"]),
+    .library(name: "OmacatchApp", targets: ["OmacatchApp"]),
+]
+#endif
 let coreDeps: [Target.Dependency] = ["CSQLite"]
-#endif
-
-#if os(Linux)
-let products: [Product] = [
-    .library(name: "OmaspoolCore", targets: ["OmaspoolCore"]),
-]
-#else
-let products: [Product] = [
-    .library(name: "OmaspoolCore", targets: ["OmaspoolCore"]),
-    .library(name: "OmaspoolApp", targets: ["OmaspoolApp"]),
-]
-#endif
 
 let package = Package(
-    name: "Omaspool",
+    name: "Omacatch",
     platforms: [
         .iOS(.v17),
         .macOS(.v14),
@@ -47,9 +42,9 @@ let package = Package(
             pkgConfig: "sqlite3"),
         // The store, sync client, and models: platform-free so the
         // persistence contract runs its crash-loop tests on any host.
-        .target(name: "OmaspoolCore", dependencies: coreDeps,
-                path: "Sources/OmaspoolCore"),
-        .testTarget(name: "OmaspoolCoreTests", dependencies: ["OmaspoolCore"],
-                    path: "Tests/OmaspoolCoreTests"),
+        .target(name: "OmacatchCore", dependencies: coreDeps,
+                path: "Sources/OmacatchCore"),
+        .testTarget(name: "OmacatchCoreTests", dependencies: ["OmacatchCore"],
+                    path: "Tests/OmacatchCoreTests"),
     ] + uiTargets
 )

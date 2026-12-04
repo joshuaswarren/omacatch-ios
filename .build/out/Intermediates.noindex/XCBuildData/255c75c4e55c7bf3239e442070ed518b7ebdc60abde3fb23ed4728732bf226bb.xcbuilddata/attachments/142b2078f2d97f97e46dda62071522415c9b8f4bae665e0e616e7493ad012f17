@@ -1,0 +1,29 @@
+{
+  "" : {
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/OmacatchCoreTests-primary.dia",
+    "emit-module-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/OmacatchCoreTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/OmacatchCoreTests-primary-emit-module.dia",
+    "pch" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/OmacatchCoreTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/OmacatchCoreTests-primary.swiftdeps"
+  },
+  "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/DerivedSources/test_anchor.swift" : {
+    "const-values" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.d",
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.dia",
+    "index-unit-output-path" : "/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.o",
+    "llvm-bc" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.bc",
+    "object" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/test_anchor~partial.swiftmodule"
+  },
+  "/home/joshuawarren/src/omacatch-ios/Tests/OmacatchCoreTests/NoteStoreTests.swift" : {
+    "const-values" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.d",
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.dia",
+    "index-unit-output-path" : "/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.o",
+    "llvm-bc" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.bc",
+    "object" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCoreTests-p.build/Objects-normal/x86_64/NoteStoreTests~partial.swiftmodule"
+  }
+}

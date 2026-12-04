@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/OmacatchCore-primary.dia",
+    "emit-module-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/OmacatchCore-primary-emit-module.d",
+    "emit-module-diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/OmacatchCore-primary-emit-module.dia",
+    "pch" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/OmacatchCore-primary-Bridging-header.pch",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/OmacatchCore-primary.swiftdeps"
+  },
+  "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore/Store/NoteStore.swift" : {
+    "const-values" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.d",
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.dia",
+    "index-unit-output-path" : "/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.o",
+    "llvm-bc" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.bc",
+    "object" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/NoteStore~partial.swiftmodule"
+  },
+  "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore/Sync/SyncClient.swift" : {
+    "const-values" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.d",
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.dia",
+    "index-unit-output-path" : "/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.o",
+    "llvm-bc" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.bc",
+    "object" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncClient~partial.swiftmodule"
+  },
+  "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore/Sync/SyncModels.swift" : {
+    "const-values" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.swiftconstvalues",
+    "dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.d",
+    "diagnostics" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.dia",
+    "index-unit-output-path" : "/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.o",
+    "llvm-bc" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.bc",
+    "object" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.o",
+    "swift-dependencies" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels.swiftdeps",
+    "swiftmodule" : "/home/joshuawarren/src/omacatch-ios/.build/out/Intermediates.noindex/Omacatch.build/Debug-linux-x86_64/OmacatchCore-t.build/Objects-normal/x86_64/SyncModels~partial.swiftmodule"
+  }
+}
