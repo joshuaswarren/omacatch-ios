@@ -174,7 +174,7 @@ struct SettingsView: View {
         settings.newNoteAfterSeconds = Self.timeoutChoices[timeoutIndex]
         settings.syncServerURL = serverURL.isEmpty ? nil : serverURL
         settings.syncTokenPath = tokenPath.isEmpty ? nil : tokenPath
-        AppSettings.saveSettings(settings, path: storePath)
+        NoteStore.saveSettings(settings, path: storePath)
     }
 }
 #endif

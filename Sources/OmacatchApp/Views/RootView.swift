@@ -95,7 +95,8 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            CaptureEditorView(session: model.capture)
+            CaptureEditorView(session: model.capture,
+                              syncBadge: model.syncBadge)
                 #if os(iOS)
                 .toolbar(KeyboardHider.isTyping(model.capture), for: .tabBar)
                 #endif
@@ -193,6 +194,9 @@ struct CaptureEditorView: View {
     // An optional ObservableObject cannot drive ObservedObject; the session
     // outlives the view (the model holds it), so a plain let is enough.
     let session: CaptureSession?
+    /// The sync badge source, passed down from the model.
+    var syncBadge: SyncBadge?
+    @State private var keyboardHideBar = false
     @FocusState private var focused: Bool
     #if os(iOS)
     @State private var tagSheet = false
@@ -213,7 +217,7 @@ struct CaptureEditorView: View {
                         get: { session.content },
                         set: { session.content = $0 }))
                         .overlay(alignment: .bottom) {
-                            if !session.keyboardUp, let badge = model.syncBadge {
+                            if !session.keyboardUp, let badge = syncBadge {
                                 BottomStatusBar(session: session,
                                                 syncState: badge)
                             }
