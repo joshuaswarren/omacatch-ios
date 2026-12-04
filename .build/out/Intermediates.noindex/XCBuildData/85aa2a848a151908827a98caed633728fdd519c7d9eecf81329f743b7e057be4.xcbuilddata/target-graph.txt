@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'OmacatchCore' in project 'Omacatch'
+➜ Explicit dependency on target 'CSQLite' in project 'Omacatch'
+Target 'CSQLite' in project 'Omacatch' (no dependencies)

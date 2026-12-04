@@ -27,7 +27,7 @@ struct SingleCaptureView: View {
             Image(systemName: "square.and.pencil")
             Text("Capture").font(.caption)
         }
-        .widgetURL(URL(string: "omaspool://capture"))
+        .widgetURL(URL(string: "omacatch://capture"))
     }
 }
 

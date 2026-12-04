@@ -1,15 +1,15 @@
 [
   {
     "contents" : {
-      "guid" : "Workspace:/home/joshuawarren/src/omaspool-ios",
-      "name" : "Omaspool",
-      "path" : "/home/joshuawarren/src/omaspool-ios",
+      "guid" : "Workspace:/home/joshuawarren/src/omacatch-ios",
+      "name" : "Omacatch",
+      "path" : "/home/joshuawarren/src/omacatch-ios",
       "projects" : [
-        "e6235080931d13d2ed05347536cb73fa10c2db980a0f2f69a5e3af2754ccd8cd",
-        "faa7ee2a27807237bf56ce268e0cdcff83136a8c0f843b9a6323a108a489a499"
+        "803d063f2b80c0bbc2b3652cebb6612b688e44aa6f5339cb5bbcbd3589fee8ae",
+        "f4520d576533516c4972809f5b7ed0f8b58519209d915b72315e0d8415bbf31e"
       ]
     },
-    "signature" : "57bf7465abf58bf068131e76549412f7d70508e74aed197c8e20b17993e27936",
+    "signature" : "ed91230b6f517b74536ca2b355902061fd91b214ec496a92adbeea5772957e44",
     "type" : "workspace"
   },
   {
@@ -91,7 +91,7 @@
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
-          "guid" : "PACKAGE:omaspool-ios::BUILDCONFIG_0",
+          "guid" : "PACKAGE:omacatch-ios::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -170,7 +170,7 @@
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
-          "guid" : "PACKAGE:omaspool-ios::BUILDCONFIG_1",
+          "guid" : "PACKAGE:omacatch-ios::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -186,7 +186,7 @@
             "children" : [
 
             ],
-            "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_0",
+            "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_0",
             "name" : "AdditionalFiles",
             "path" : "/",
             "sourceTree" : "<absolute>",
@@ -196,7 +196,7 @@
             "children" : [
 
             ],
-            "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_1",
+            "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_1",
             "name" : "Binaries",
             "path" : "/",
             "sourceTree" : "<absolute>",
@@ -206,16 +206,16 @@
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_2::REF_0",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_2::REF_0",
                 "name" : "NoteStoreTests.swift",
                 "path" : "NoteStoreTests.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_2",
-            "name" : "/home/joshuawarren/src/omaspool-ios/Tests/OmaspoolCoreTests",
-            "path" : "/home/joshuawarren/src/omaspool-ios/Tests/OmaspoolCoreTests",
+            "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_2",
+            "name" : "/home/joshuawarren/src/omacatch-ios/Tests/OmacatchCoreTests",
+            "path" : "/home/joshuawarren/src/omacatch-ios/Tests/OmacatchCoreTests",
             "sourceTree" : "<absolute>",
             "type" : "group"
           },
@@ -223,7 +223,7 @@
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3::REF_0",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3::REF_0",
                 "name" : "Store/NoteStore.swift",
                 "path" : "Store/NoteStore.swift",
                 "sourceTree" : "<group>",
@@ -231,7 +231,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3::REF_1",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3::REF_1",
                 "name" : "Sync/SyncClient.swift",
                 "path" : "Sync/SyncClient.swift",
                 "sourceTree" : "<group>",
@@ -239,16 +239,16 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3::REF_2",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3::REF_2",
                 "name" : "Sync/SyncModels.swift",
                 "path" : "Sync/SyncModels.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3",
-            "name" : "/home/joshuawarren/src/omaspool-ios/Sources/OmaspoolCore",
-            "path" : "/home/joshuawarren/src/omaspool-ios/Sources/OmaspoolCore",
+            "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3",
+            "name" : "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore",
+            "path" : "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore",
             "sourceTree" : "<absolute>",
             "type" : "group"
           },
@@ -256,7 +256,7 @@
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4::REF_0",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4::REF_0",
                 "name" : "Store/NoteStore.swift",
                 "path" : "Store/NoteStore.swift",
                 "sourceTree" : "<group>",
@@ -264,7 +264,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4::REF_1",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4::REF_1",
                 "name" : "Sync/SyncClient.swift",
                 "path" : "Sync/SyncClient.swift",
                 "sourceTree" : "<group>",
@@ -272,42 +272,42 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4::REF_2",
+                "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4::REF_2",
                 "name" : "Sync/SyncModels.swift",
                 "path" : "Sync/SyncModels.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4",
-            "name" : "/home/joshuawarren/src/omaspool-ios/Sources/OmaspoolCore",
-            "path" : "/home/joshuawarren/src/omaspool-ios/Sources/OmaspoolCore",
+            "guid" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4",
+            "name" : "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore",
+            "path" : "/home/joshuawarren/src/omacatch-ios/Sources/OmacatchCore",
             "sourceTree" : "<absolute>",
             "type" : "group"
           }
         ],
-        "guid" : "PACKAGE:omaspool-ios::MAINGROUP",
+        "guid" : "PACKAGE:omacatch-ios::MAINGROUP",
         "name" : "",
         "path" : "",
         "sourceTree" : "<group>",
         "type" : "group"
       },
-      "guid" : "PACKAGE:omaspool-ios",
-      "path" : "/home/joshuawarren/src/omaspool-ios/Package.swift",
-      "projectDirectory" : "/home/joshuawarren/src/omaspool-ios",
+      "guid" : "PACKAGE:omacatch-ios",
+      "path" : "/home/joshuawarren/src/omacatch-ios/Package.swift",
+      "projectDirectory" : "/home/joshuawarren/src/omacatch-ios",
       "projectIsPackage" : "true",
-      "projectName" : "Omaspool",
+      "projectName" : "Omacatch",
       "targets" : [
-        "7f1be8b3db10273a09a1d8c8b353b88846c13df6a4ddd5167d7914650d38385b",
-        "fb7e6705933c90a0fb2705c2299d73aba145e2ee4c01988b82e5cbf7145774b9",
-        "e01d1e9b5aa426ddcaa5f719d0057699de9206f84749fb1054ac6c71d42741a1",
-        "01d08ccfa026744a7277ba62d6fe34b930d41350f84dea9bddc3168cedab336d",
-        "9d2b61e7fbbe3f99ff5c58a88d20a27ecc6e9e9f40a901643cc120c8faee5115",
-        "b943c1b2f641f3c4e9a21c0cc5a39843e74910c8e76c87dc5d4547bd88c476ea",
-        "5076dc7175fb45e6f3f0d85892b50decdc53ff50967502d951f8af1a392d87af"
+        "cf457de72c2521aa32e3c0a787a020d1f13e6317d4b86f239b993a6d27173c16",
+        "728579f3c9ddfe933117d287b213d005d098d06bf69111789f6b9ff37253ac80",
+        "735d85c1257345ee8338c820f1f08d9734114cd6a1c6afbbad5058ce32f9b897",
+        "b072a1e9a297fc0d8b45f41610742ecd16984893d6faa094e6e38c60fbd4eae6",
+        "f8491cf7c3d60fc6d311ff083468062a0dd5d11907de76ac1a38dfe01b70df10",
+        "0fd6dc5a4bb46c9ad7eb05285dd0fe4f959cc55c9127d5a4cf20ab0246d45ba0",
+        "5a7ade41dde40eabdc1fe025c055efea9cb575e9cfe4150522dab72a4a09ec2b"
       ]
     },
-    "signature" : "e6235080931d13d2ed05347536cb73fa10c2db980a0f2f69a5e3af2754ccd8cd",
+    "signature" : "803d063f2b80c0bbc2b3652cebb6612b688e44aa6f5339cb5bbcbd3589fee8ae",
     "type" : "project"
   },
   {
@@ -366,8 +366,8 @@
             ],
             "MACOSX_DEPLOYMENT_TARGET" : "14.0",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCoreTests",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCoreTests",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCoreTests",
+            "PRODUCT_MODULE_NAME" : "OmacatchCoreTests",
             "PRODUCT_NAME" : "$(TARGET_NAME)",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
@@ -378,17 +378,17 @@
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
             "SWIFT_LIBRARIES_ONLY" : "YES",
-            "SWIFT_PACKAGE_NAME" : "omaspool_ios",
+            "SWIFT_PACKAGE_NAME" : "omacatch_ios",
             "SWIFT_VERSION" : "6",
-            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCoreTests.symbolgraphs",
-            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCoreTests.symbolgraphs",
-            "TARGET_NAME" : "OmaspoolCoreTests",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCoreTests.symbolgraphs",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCoreTests.symbolgraphs",
+            "TARGET_NAME" : "OmacatchCoreTests",
             "TARGET_TEMP_DIR_SUFFIX" : "-p",
             "TVOS_DEPLOYMENT_TARGET" : "15.0",
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests::BUILDCONFIG_0",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -448,8 +448,8 @@
             ],
             "MACOSX_DEPLOYMENT_TARGET" : "14.0",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCoreTests",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCoreTests",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCoreTests",
+            "PRODUCT_MODULE_NAME" : "OmacatchCoreTests",
             "PRODUCT_NAME" : "$(TARGET_NAME)",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
@@ -460,17 +460,17 @@
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
             "SWIFT_LIBRARIES_ONLY" : "YES",
-            "SWIFT_PACKAGE_NAME" : "omaspool_ios",
+            "SWIFT_PACKAGE_NAME" : "omacatch_ios",
             "SWIFT_VERSION" : "6",
-            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCoreTests.symbolgraphs",
-            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCoreTests.symbolgraphs",
-            "TARGET_NAME" : "OmaspoolCoreTests",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCoreTests.symbolgraphs",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCoreTests.symbolgraphs",
+            "TARGET_NAME" : "OmacatchCoreTests",
             "TARGET_TEMP_DIR_SUFFIX" : "-p",
             "TVOS_DEPLOYMENT_TARGET" : "15.0",
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests::BUILDCONFIG_1",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -484,28 +484,28 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_2::REF_0",
-              "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests::BUILDPHASE_0::0",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_2::REF_0",
+              "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests::BUILDPHASE_0::0",
               "platformFilters" : [
 
               ],
               "removeHeadersOnCopy" : "false"
             }
           ],
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests::BUILDPHASE_0",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests::BUILDPHASE_0",
           "type" : "com.apple.buildphase.sources"
         },
         {
           "buildFiles" : [
             {
-              "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests::BUILDPHASE_1::0",
+              "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests::BUILDPHASE_1::0",
               "platformFilters" : [
 
               ],
-              "targetReference" : "PACKAGE-TARGET:OmaspoolCore"
+              "targetReference" : "PACKAGE-TARGET:OmacatchCore"
             }
           ],
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests::BUILDPHASE_1",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests::BUILDPHASE_1",
           "type" : "com.apple.buildphase.frameworks"
         }
       ],
@@ -523,23 +523,23 @@
           ]
         },
         {
-          "guid" : "PACKAGE-TARGET:OmaspoolCore",
+          "guid" : "PACKAGE-TARGET:OmacatchCore",
           "platformFilters" : [
 
           ]
         }
       ],
-      "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests",
-      "name" : "OmaspoolCoreTests-product",
+      "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests",
+      "name" : "OmacatchCoreTests-product",
       "productReference" : {
-        "guid" : "PRODUCTREF-PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests",
+        "guid" : "PRODUCTREF-PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests",
         "name" : "$(EXECUTABLE_NAME)",
         "type" : "file"
       },
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "7f1be8b3db10273a09a1d8c8b353b88846c13df6a4ddd5167d7914650d38385b",
+    "signature" : "cf457de72c2521aa32e3c0a787a020d1f13e6317d4b86f239b993a6d27173c16",
     "type" : "target"
   },
   {
@@ -558,19 +558,19 @@
             "LINKER_DRIVER" : "swiftc",
             "MACOSX_DEPLOYMENT_TARGET" : "14.0",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCoreTests-test-runner",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCoreTests_test_runner",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCoreTests-test-runner",
+            "PRODUCT_MODULE_NAME" : "OmacatchCoreTests_test_runner",
             "PRODUCT_NAME" : "$(TARGET_NAME)",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
             "SKIP_INSTALL" : "NO",
             "SWIFT_VERSION" : "5.0",
-            "TARGET_NAME" : "OmaspoolCoreTests-test-runner",
+            "TARGET_NAME" : "OmacatchCoreTests-test-runner",
             "TVOS_DEPLOYMENT_TARGET" : "15.0",
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
-          "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner::BUILDCONFIG_0",
+          "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -590,19 +590,19 @@
             "LINKER_DRIVER" : "swiftc",
             "MACOSX_DEPLOYMENT_TARGET" : "14.0",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCoreTests-test-runner",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCoreTests_test_runner",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCoreTests-test-runner",
+            "PRODUCT_MODULE_NAME" : "OmacatchCoreTests_test_runner",
             "PRODUCT_NAME" : "$(TARGET_NAME)",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
             "SKIP_INSTALL" : "NO",
             "SWIFT_VERSION" : "5.0",
-            "TARGET_NAME" : "OmaspoolCoreTests-test-runner",
+            "TARGET_NAME" : "OmacatchCoreTests-test-runner",
             "TVOS_DEPLOYMENT_TARGET" : "15.0",
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
-          "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner::BUILDCONFIG_1",
+          "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -616,20 +616,20 @@
           "buildFiles" : [
 
           ],
-          "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner::BUILDPHASE_0",
+          "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner::BUILDPHASE_0",
           "type" : "com.apple.buildphase.sources"
         },
         {
           "buildFiles" : [
             {
-              "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner::BUILDPHASE_1::0",
+              "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner::BUILDPHASE_1::0",
               "platformFilters" : [
 
               ],
-              "targetReference" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests"
+              "targetReference" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests"
             }
           ],
-          "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner::BUILDPHASE_1",
+          "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner::BUILDPHASE_1",
           "type" : "com.apple.buildphase.frameworks"
         }
       ],
@@ -641,23 +641,23 @@
       ],
       "dependencies" : [
         {
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests",
           "platformFilters" : [
 
           ]
         }
       ],
-      "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner",
-      "name" : "OmaspoolCoreTests-test-runner",
+      "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner",
+      "name" : "OmacatchCoreTests-test-runner",
       "productReference" : {
-        "guid" : "PRODUCTREF-PACKAGE-TARGET:OmaspoolCoreTests_test_runner",
-        "name" : "OmaspoolCoreTests-test-runner",
+        "guid" : "PRODUCTREF-PACKAGE-TARGET:OmacatchCoreTests_test_runner",
+        "name" : "OmacatchCoreTests-test-runner",
         "type" : "file"
       },
       "productTypeIdentifier" : "com.apple.product-type.tool.swiftpm-test-runner",
       "type" : "standard"
     },
-    "signature" : "fb7e6705933c90a0fb2705c2299d73aba145e2ee4c01988b82e5cbf7145774b9",
+    "signature" : "728579f3c9ddfe933117d287b213d005d098d06bf69111789f6b9ff37253ac80",
     "type" : "target"
   },
   {
@@ -668,14 +668,14 @@
           "buildSettings" : {
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
-            "PRODUCT_NAME" : "OmaspoolCore",
+            "PRODUCT_NAME" : "OmacatchCore",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
-            "TARGET_NAME" : "OmaspoolCore-product",
+            "TARGET_NAME" : "OmacatchCore-product",
             "TARGET_TEMP_DIR_SUFFIX" : "-p",
             "USES_SWIFTPM_UNSAFE_FLAGS" : "NO"
           },
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore::BUILDCONFIG_0",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -687,14 +687,14 @@
           "buildSettings" : {
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
-            "PRODUCT_NAME" : "OmaspoolCore",
+            "PRODUCT_NAME" : "OmacatchCore",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
-            "TARGET_NAME" : "OmaspoolCore-product",
+            "TARGET_NAME" : "OmacatchCore-product",
             "TARGET_TEMP_DIR_SUFFIX" : "-p",
             "USES_SWIFTPM_UNSAFE_FLAGS" : "NO"
           },
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore::BUILDCONFIG_1",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -707,21 +707,21 @@
         {
           "buildFiles" : [
             {
-              "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore::BUILDPHASE_0::0",
+              "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore::BUILDPHASE_0::0",
               "platformFilters" : [
 
               ],
-              "targetReference" : "PACKAGE-TARGET:OmaspoolCore"
+              "targetReference" : "PACKAGE-TARGET:OmacatchCore"
             }
           ],
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore::BUILDPHASE_0",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore::BUILDPHASE_0",
           "type" : "com.apple.buildphase.frameworks"
         },
         {
           "buildFiles" : [
 
           ],
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore::BUILDPHASE_1",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore::BUILDPHASE_1",
           "type" : "com.apple.buildphase.sources"
         }
       ],
@@ -733,23 +733,23 @@
       ],
       "dependencies" : [
         {
-          "guid" : "PACKAGE-TARGET:OmaspoolCore",
+          "guid" : "PACKAGE-TARGET:OmacatchCore",
           "platformFilters" : [
 
           ]
         }
       ],
-      "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore",
-      "name" : "OmaspoolCore-product",
+      "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore",
+      "name" : "OmacatchCore-product",
       "productReference" : {
-        "guid" : "PRODUCTREF-PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore",
+        "guid" : "PRODUCTREF-PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore",
         "name" : "$(EXECUTABLE_NAME)",
         "type" : "file"
       },
       "productTypeIdentifier" : "com.apple.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "e01d1e9b5aa426ddcaa5f719d0057699de9206f84749fb1054ac6c71d42741a1",
+    "signature" : "735d85c1257345ee8338c820f1f08d9734114cd6a1c6afbbad5058ce32f9b897",
     "type" : "target"
   },
   {
@@ -761,11 +761,11 @@
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "GENERATE_PRELINK_OBJECT_FILE" : "NO",
-            "MODULEMAP_FILE_CONTENTS" : "module OmaspoolCore {\nheader \"OmaspoolCore-Swift.h\"\nexport *\n}",
-            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+            "MODULEMAP_FILE_CONTENTS" : "module OmacatchCore {\nheader \"OmacatchCore-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCore",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCore",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCore",
+            "PRODUCT_MODULE_NAME" : "OmacatchCore",
             "PRODUCT_NAME" : "$(TARGET_NAME)",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
@@ -779,16 +779,16 @@
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
             "SWIFT_LIBRARIES_ONLY" : "YES",
             "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
-            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmaspoolCore-Swift.h",
-            "SWIFT_PACKAGE_NAME" : "omaspool_ios",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmacatchCore-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "omacatch_ios",
             "SWIFT_VERSION" : "6",
-            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TAPI_DYLIB_INSTALL_NAME" : "OmaspoolCore",
-            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TARGET_NAME" : "OmaspoolCore",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TAPI_DYLIB_INSTALL_NAME" : "OmacatchCore",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TARGET_NAME" : "OmacatchCore",
             "TARGET_TEMP_DIR_SUFFIX" : "-t"
           },
-          "guid" : "PACKAGE-TARGET:OmaspoolCore::BUILDCONFIG_0",
+          "guid" : "PACKAGE-TARGET:OmacatchCore::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
               "FRAMEWORK_SEARCH_PATHS" : [
@@ -802,7 +802,7 @@
               ],
               "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
               "OTHER_CFLAGS" : [
-                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
                 "$(inherited)"
               ]
             }
@@ -814,11 +814,11 @@
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "GENERATE_PRELINK_OBJECT_FILE" : "NO",
-            "MODULEMAP_FILE_CONTENTS" : "module OmaspoolCore {\nheader \"OmaspoolCore-Swift.h\"\nexport *\n}",
-            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+            "MODULEMAP_FILE_CONTENTS" : "module OmacatchCore {\nheader \"OmacatchCore-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCore",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCore",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCore",
+            "PRODUCT_MODULE_NAME" : "OmacatchCore",
             "PRODUCT_NAME" : "$(TARGET_NAME)",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
@@ -832,16 +832,16 @@
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
             "SWIFT_LIBRARIES_ONLY" : "YES",
             "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
-            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmaspoolCore-Swift.h",
-            "SWIFT_PACKAGE_NAME" : "omaspool_ios",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmacatchCore-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "omacatch_ios",
             "SWIFT_VERSION" : "6",
-            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TAPI_DYLIB_INSTALL_NAME" : "OmaspoolCore",
-            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TARGET_NAME" : "OmaspoolCore",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TAPI_DYLIB_INSTALL_NAME" : "OmacatchCore",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TARGET_NAME" : "OmacatchCore",
             "TARGET_TEMP_DIR_SUFFIX" : "-t"
           },
-          "guid" : "PACKAGE-TARGET:OmaspoolCore::BUILDCONFIG_1",
+          "guid" : "PACKAGE-TARGET:OmacatchCore::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
               "FRAMEWORK_SEARCH_PATHS" : [
@@ -854,7 +854,7 @@
               ],
               "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
               "OTHER_CFLAGS" : [
-                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
                 "$(inherited)"
               ]
             }
@@ -867,8 +867,8 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3::REF_0",
-              "guid" : "PACKAGE-TARGET:OmaspoolCore::BUILDPHASE_0::0",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3::REF_0",
+              "guid" : "PACKAGE-TARGET:OmacatchCore::BUILDPHASE_0::0",
               "platformFilters" : [
 
               ],
@@ -876,8 +876,8 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3::REF_1",
-              "guid" : "PACKAGE-TARGET:OmaspoolCore::BUILDPHASE_0::1",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3::REF_1",
+              "guid" : "PACKAGE-TARGET:OmacatchCore::BUILDPHASE_0::1",
               "platformFilters" : [
 
               ],
@@ -885,15 +885,15 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_3::REF_2",
-              "guid" : "PACKAGE-TARGET:OmaspoolCore::BUILDPHASE_0::2",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_3::REF_2",
+              "guid" : "PACKAGE-TARGET:OmacatchCore::BUILDPHASE_0::2",
               "platformFilters" : [
 
               ],
               "removeHeadersOnCopy" : "false"
             }
           ],
-          "guid" : "PACKAGE-TARGET:OmaspoolCore::BUILDPHASE_0",
+          "guid" : "PACKAGE-TARGET:OmacatchCore::BUILDPHASE_0",
           "type" : "com.apple.buildphase.sources"
         }
       ],
@@ -911,18 +911,18 @@
           ]
         }
       ],
-      "dynamicTargetVariantGuid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic",
-      "guid" : "PACKAGE-TARGET:OmaspoolCore",
-      "name" : "OmaspoolCore",
+      "dynamicTargetVariantGuid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic",
+      "guid" : "PACKAGE-TARGET:OmacatchCore",
+      "name" : "OmacatchCore",
       "productReference" : {
-        "guid" : "PRODUCTREF-PACKAGE-TARGET:OmaspoolCore",
+        "guid" : "PRODUCTREF-PACKAGE-TARGET:OmacatchCore",
         "name" : "$(EXECUTABLE_NAME)",
         "type" : "file"
       },
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "01d08ccfa026744a7277ba62d6fe34b930d41350f84dea9bddc3168cedab336d",
+    "signature" : "b072a1e9a297fc0d8b45f41610742ecd16984893d6faa094e6e38c60fbd4eae6",
     "type" : "target"
   },
   {
@@ -937,7 +937,7 @@
           "impartedBuildProperties" : {
             "buildSettings" : {
               "OTHER_CFLAGS" : [
-                "-fmodule-map-file=/home/joshuawarren/src/omaspool-ios/Sources/CSQLite/module.modulemap",
+                "-fmodule-map-file=/home/joshuawarren/src/omacatch-ios/Sources/CSQLite/module.modulemap",
                 "$(inherited)"
               ],
               "OTHER_LDFLAGS" : [
@@ -947,7 +947,7 @@
               ],
               "OTHER_SWIFT_FLAGS" : [
                 "-Xcc",
-                "-fmodule-map-file=/home/joshuawarren/src/omaspool-ios/Sources/CSQLite/module.modulemap",
+                "-fmodule-map-file=/home/joshuawarren/src/omacatch-ios/Sources/CSQLite/module.modulemap",
                 "$(inherited)"
               ]
             }
@@ -963,7 +963,7 @@
           "impartedBuildProperties" : {
             "buildSettings" : {
               "OTHER_CFLAGS" : [
-                "-fmodule-map-file=/home/joshuawarren/src/omaspool-ios/Sources/CSQLite/module.modulemap",
+                "-fmodule-map-file=/home/joshuawarren/src/omacatch-ios/Sources/CSQLite/module.modulemap",
                 "$(inherited)"
               ],
               "OTHER_LDFLAGS" : [
@@ -973,7 +973,7 @@
               ],
               "OTHER_SWIFT_FLAGS" : [
                 "-Xcc",
-                "-fmodule-map-file=/home/joshuawarren/src/omaspool-ios/Sources/CSQLite/module.modulemap",
+                "-fmodule-map-file=/home/joshuawarren/src/omacatch-ios/Sources/CSQLite/module.modulemap",
                 "$(inherited)"
               ]
             }
@@ -997,7 +997,7 @@
       "name" : "CSQLite",
       "type" : "aggregate"
     },
-    "signature" : "b943c1b2f641f3c4e9a21c0cc5a39843e74910c8e76c87dc5d4547bd88c476ea",
+    "signature" : "0fd6dc5a4bb46c9ad7eb05285dd0fe4f959cc55c9127d5a4cf20ab0246d45ba0",
     "type" : "target"
   },
   {
@@ -1007,7 +1007,7 @@
           "buildSettings" : {
 
           },
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios-OmaspoolPackageTests.OmaspoolPackageTests::BUILDCONFIG_0",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios-OmacatchPackageTests.OmacatchPackageTests::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -1019,7 +1019,7 @@
           "buildSettings" : {
 
           },
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios-OmaspoolPackageTests.OmaspoolPackageTests::BUILDCONFIG_1",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios-OmacatchPackageTests.OmacatchPackageTests::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
 
@@ -1039,23 +1039,23 @@
       ],
       "dependencies" : [
         {
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests",
           "platformFilters" : [
 
           ]
         },
         {
-          "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner",
+          "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner",
           "platformFilters" : [
 
           ]
         }
       ],
-      "guid" : "PACKAGE-PRODUCT:omaspool-ios-OmaspoolPackageTests.OmaspoolPackageTests",
-      "name" : "OmaspoolPackageTests-product",
+      "guid" : "PACKAGE-PRODUCT:omacatch-ios-OmacatchPackageTests.OmacatchPackageTests",
+      "name" : "OmacatchPackageTests-product",
       "type" : "aggregate"
     },
-    "signature" : "5076dc7175fb45e6f3f0d85892b50decdc53ff50967502d951f8af1a392d87af",
+    "signature" : "5a7ade41dde40eabdc1fe025c055efea9cb575e9cfe4150522dab72a4a09ec2b",
     "type" : "target"
   },
   {
@@ -1068,12 +1068,12 @@
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
-            "MODULEMAP_FILE_CONTENTS" : "module OmaspoolCore {\nheader \"OmaspoolCore-Swift.h\"\nexport *\n}",
-            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+            "MODULEMAP_FILE_CONTENTS" : "module OmacatchCore {\nheader \"OmacatchCore-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCore",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCore",
-            "PRODUCT_NAME" : "OmaspoolCore",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCore",
+            "PRODUCT_MODULE_NAME" : "OmacatchCore",
+            "PRODUCT_NAME" : "OmacatchCore",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
             "SUPPORTS_TEXT_BASED_API" : "NO",
@@ -1085,15 +1085,15 @@
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
             "SWIFT_LIBRARIES_ONLY" : "YES",
             "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
-            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmaspoolCore-Swift.h",
-            "SWIFT_PACKAGE_NAME" : "omaspool_ios",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmacatchCore-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "omacatch_ios",
             "SWIFT_VERSION" : "6",
-            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TARGET_NAME" : "OmaspoolCore",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TARGET_NAME" : "OmacatchCore",
             "TARGET_TEMP_DIR_SUFFIX" : "-t"
           },
-          "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDCONFIG_0",
+          "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
               "FRAMEWORK_SEARCH_PATHS" : [
@@ -1107,7 +1107,7 @@
               ],
               "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
               "OTHER_CFLAGS" : [
-                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
                 "$(inherited)"
               ]
             }
@@ -1120,12 +1120,12 @@
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
-            "MODULEMAP_FILE_CONTENTS" : "module OmaspoolCore {\nheader \"OmaspoolCore-Swift.h\"\nexport *\n}",
-            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+            "MODULEMAP_FILE_CONTENTS" : "module OmacatchCore {\nheader \"OmacatchCore-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
-            "PRODUCT_BUNDLE_IDENTIFIER" : "omaspool-ios.OmaspoolCore",
-            "PRODUCT_MODULE_NAME" : "OmaspoolCore",
-            "PRODUCT_NAME" : "OmaspoolCore",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "omacatch-ios.OmacatchCore",
+            "PRODUCT_MODULE_NAME" : "OmacatchCore",
+            "PRODUCT_NAME" : "OmacatchCore",
             "SDKROOT" : "auto",
             "SDK_VARIANT" : "auto",
             "SUPPORTS_TEXT_BASED_API" : "NO",
@@ -1137,15 +1137,15 @@
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
             "SWIFT_LIBRARIES_ONLY" : "YES",
             "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
-            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmaspoolCore-Swift.h",
-            "SWIFT_PACKAGE_NAME" : "omaspool_ios",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "OmacatchCore-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "omacatch_ios",
             "SWIFT_VERSION" : "6",
-            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmaspoolCore.symbolgraphs",
-            "TARGET_NAME" : "OmaspoolCore",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/OmacatchCore.symbolgraphs",
+            "TARGET_NAME" : "OmacatchCore",
             "TARGET_TEMP_DIR_SUFFIX" : "-t"
           },
-          "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDCONFIG_1",
+          "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
               "FRAMEWORK_SEARCH_PATHS" : [
@@ -1158,7 +1158,7 @@
               ],
               "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
               "OTHER_CFLAGS" : [
-                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmaspoolCore.modulemap",
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/OmacatchCore.modulemap",
                 "$(inherited)"
               ]
             }
@@ -1171,8 +1171,8 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4::REF_0",
-              "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDPHASE_0::0",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4::REF_0",
+              "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDPHASE_0::0",
               "platformFilters" : [
 
               ],
@@ -1180,8 +1180,8 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4::REF_1",
-              "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDPHASE_0::1",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4::REF_1",
+              "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDPHASE_0::1",
               "platformFilters" : [
 
               ],
@@ -1189,28 +1189,28 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:omaspool-ios::MAINGROUP::REF_4::REF_2",
-              "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDPHASE_0::2",
+              "fileReference" : "PACKAGE:omacatch-ios::MAINGROUP::REF_4::REF_2",
+              "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDPHASE_0::2",
               "platformFilters" : [
 
               ],
               "removeHeadersOnCopy" : "false"
             }
           ],
-          "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDPHASE_0",
+          "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDPHASE_0",
           "type" : "com.apple.buildphase.sources"
         },
         {
           "buildFiles" : [
             {
-              "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDPHASE_1::0",
+              "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDPHASE_1::0",
               "platformFilters" : [
 
               ],
               "targetReference" : "PACKAGE-TARGET:CSQLite"
             }
           ],
-          "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic::BUILDPHASE_1",
+          "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic::BUILDPHASE_1",
           "type" : "com.apple.buildphase.frameworks"
         }
       ],
@@ -1228,17 +1228,17 @@
           ]
         }
       ],
-      "guid" : "PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic",
-      "name" : "OmaspoolCore",
+      "guid" : "PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic",
+      "name" : "OmacatchCore",
       "productReference" : {
-        "guid" : "PRODUCTREF-PACKAGE-TARGET:OmaspoolCore--3F31D754D4FE3521-dynamic",
+        "guid" : "PRODUCTREF-PACKAGE-TARGET:OmacatchCore--4074B2C69AB1EC4B-dynamic",
         "name" : "$(EXECUTABLE_NAME)",
         "type" : "file"
       },
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "9d2b61e7fbbe3f99ff5c58a88d20a27ecc6e9e9f40a901643cc120c8faee5115",
+    "signature" : "f8491cf7c3d60fc6d311ff083468062a0dd5d11907de76ac1a38dfe01b70df10",
     "type" : "target"
   },
   {
@@ -1294,16 +1294,16 @@
         "type" : "group"
       },
       "guid" : "AGGREGATE",
-      "path" : "/home/joshuawarren/src/omaspool-ios/Package.swift",
-      "projectDirectory" : "/home/joshuawarren/src/omaspool-ios",
+      "path" : "/home/joshuawarren/src/omacatch-ios/Package.swift",
+      "projectDirectory" : "/home/joshuawarren/src/omacatch-ios",
       "projectIsPackage" : "true",
       "projectName" : "Aggregate",
       "targets" : [
-        "ee9755abc24f1712ad6a77008f84202240097f2ad0167628a425df312ce57e4d",
-        "7120a22611bcdf665aea6863422681cfebafdc55014a140cb39eed359bba402c"
+        "4834609be38f52fb68659b96c467c4dff78a7ef82c65b252057052efe96b8dbe",
+        "3a9786329dd9aba996fab6128b47893036ad92dda812e60bc568954ec99fc6e9"
       ]
     },
-    "signature" : "faa7ee2a27807237bf56ce268e0cdcff83136a8c0f843b9a6323a108a489a499",
+    "signature" : "f4520d576533516c4972809f5b7ed0f8b58519209d915b72315e0d8415bbf31e",
     "type" : "project"
   },
   {
@@ -1345,25 +1345,25 @@
       ],
       "dependencies" : [
         {
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCoreTests.OmaspoolCoreTests",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCoreTests.OmacatchCoreTests",
           "platformFilters" : [
 
           ]
         },
         {
-          "guid" : "PACKAGE-TARGET:OmaspoolCoreTests_test_runner",
+          "guid" : "PACKAGE-TARGET:OmacatchCoreTests_test_runner",
           "platformFilters" : [
 
           ]
         },
         {
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore",
           "platformFilters" : [
 
           ]
         },
         {
-          "guid" : "PACKAGE-TARGET:OmaspoolCore",
+          "guid" : "PACKAGE-TARGET:OmacatchCore",
           "platformFilters" : [
 
           ]
@@ -1373,7 +1373,7 @@
       "name" : "AllIncludingTests",
       "type" : "aggregate"
     },
-    "signature" : "ee9755abc24f1712ad6a77008f84202240097f2ad0167628a425df312ce57e4d",
+    "signature" : "4834609be38f52fb68659b96c467c4dff78a7ef82c65b252057052efe96b8dbe",
     "type" : "target"
   },
   {
@@ -1415,13 +1415,13 @@
       ],
       "dependencies" : [
         {
-          "guid" : "PACKAGE-PRODUCT:omaspool-ios_OmaspoolCore.OmaspoolCore",
+          "guid" : "PACKAGE-PRODUCT:omacatch-ios_OmacatchCore.OmacatchCore",
           "platformFilters" : [
 
           ]
         },
         {
-          "guid" : "PACKAGE-TARGET:OmaspoolCore",
+          "guid" : "PACKAGE-TARGET:OmacatchCore",
           "platformFilters" : [
 
           ]
@@ -1431,7 +1431,7 @@
       "name" : "AllExcludingTests",
       "type" : "aggregate"
     },
-    "signature" : "7120a22611bcdf665aea6863422681cfebafdc55014a140cb39eed359bba402c",
+    "signature" : "3a9786329dd9aba996fab6128b47893036ad92dda812e60bc568954ec99fc6e9",
     "type" : "target"
   }
 ]

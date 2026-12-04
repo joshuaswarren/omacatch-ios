@@ -1,0 +1,507 @@
+import Foundation
+#if canImport(SQLite3)
+import SQLite3
+#else
+import CSQLite
+#endif
+
+/// The Omacatch store: one SQLite database in WAL mode with synchronous=FULL.
+/// The defining contract: every keystroke commit is durable before the
+/// character may reach the on-screen buffer, so a force-kill, process crash,
+/// or kernel reboot loses zero typed characters. There is no debounce on the
+/// content row; a 50 ms idle coalescer maintains only derived data (the FTS
+/// index), never the content itself.
+public final class NoteStore {
+    public enum StoreError: Error, CustomStringConvertible {
+        case open(String)
+        case exec(String, String)
+        case step(String, String)
+
+        public var description: String {
+            switch self {
+            case .open(let d): return "store open failed: \(d)"
+            case .exec(let sql, let d): return "exec failed: \(d) — \(sql)"
+            case .step(let sql, let d): return "step failed: \(d) — \(sql)"
+            }
+        }
+    }
+
+    public enum Folder: Int, Sendable {
+        case inbox = 0
+        case archive = 1
+        case trash = 2
+    }
+
+    public struct Note: Equatable, Sendable {
+        public var id: String
+        public var content: String
+        public var flagged: Bool
+        public var flagType: Int
+        public var folder: Int
+        public var created: TimeInterval
+        public var modified: TimeInterval
+
+        public init(id: String, content: String, flagged: Bool = false,
+                    flagType: Int = 0, folder: Int = 0,
+                    created: TimeInterval, modified: TimeInterval) {
+            self.id = id
+            self.content = content
+            self.flagged = flagged
+            self.flagType = flagType
+            self.folder = folder
+            self.created = created
+            self.modified = modified
+        }
+    }
+
+    enum Value {
+        case text(String)
+        case int(Int64)
+        case double(Double)
+    }
+
+    private var handle: OpaquePointer?
+    public let path: String
+
+    /// FULL pins synchronous so every keystroke commit fsyncs the WAL before
+    /// returning. NORMAL is the desktop knob; iOS ships FULL.
+    public init(path: String, synchronousFull: Bool = true) throws {
+        self.path = path
+        let dir = (path as NSString).deletingLastPathComponent
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        var h: OpaquePointer?
+        let rc = sqlite3_open_v2(path, &h,
+                                 SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX,
+                                 nil)
+        guard rc == SQLITE_OK, let h else {
+            let d = h.map { String(cString: sqlite3_errmsg($0)) } ?? "rc=\(rc)"
+            sqlite3_close(h)
+            throw StoreError.open(d)
+        }
+        self.handle = h
+        try exec("PRAGMA journal_mode=WAL")
+        try exec("PRAGMA synchronous=\(synchronousFull ? "FULL" : "NORMAL")")
+        try exec("PRAGMA foreign_keys=ON")
+        try exec("PRAGMA wal_autocheckpoint=1000")
+        try migrate()
+    }
+
+    deinit {
+        if let handle {
+            sqlite3_exec(handle, "PRAGMA wal_checkpoint(TRUNCATE)", nil, nil, nil)
+            sqlite3_close(handle)
+        }
+    }
+
+    public func checkpointWAL() {
+        if let handle {
+            sqlite3_exec(handle, "PRAGMA wal_checkpoint(TRUNCATE)", nil, nil, nil)
+        }
+    }
+
+    // MARK: - Migrations
+
+    private func migrate() throws {
+        try exec("CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at REAL NOT NULL)")
+        let current = Int(try scalar("SELECT COALESCE(MAX(version), 0) FROM schema_migrations")) ?? 0
+        var to = current
+        if to < 1 {
+            try exec("""
+            CREATE TABLE notes(
+                id TEXT PRIMARY KEY,
+                content TEXT NOT NULL DEFAULT '',
+                flagged INTEGER NOT NULL DEFAULT 0,
+                flag_type INTEGER NOT NULL DEFAULT 0,
+                folder INTEGER NOT NULL DEFAULT 0,
+                created REAL NOT NULL,
+                modified REAL NOT NULL,
+                accessed REAL NOT NULL,
+                lat REAL, lon REAL, mod_lat REAL, mod_lon REAL,
+                permalink TEXT)
+            """)
+            try exec("""
+            CREATE TABLE revisions(
+                note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+                seq INTEGER NOT NULL,
+                content TEXT NOT NULL,
+                saved_at REAL NOT NULL,
+                PRIMARY KEY(note_id, seq))
+            """)
+            try exec("CREATE TABLE tags(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
+            try exec("""
+            CREATE TABLE note_tags(
+                note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+                tag_id TEXT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+                PRIMARY KEY(note_id, tag_id))
+            """)
+            try exec("CREATE INDEX idx_notes_modified ON notes(modified DESC)")
+            try exec("CREATE INDEX idx_notes_folder ON notes(folder, modified DESC)")
+            try exec("CREATE VIRTUAL TABLE fts USING fts5(note_id UNINDEXED, content, tokenize='unicode61')")
+            try exec("""
+            CREATE TABLE sync_state(
+                peer TEXT PRIMARY KEY,
+                pushed_watermark REAL NOT NULL DEFAULT 0,
+                pulled_watermark REAL NOT NULL DEFAULT 0)
+            """)
+            to = 1
+        }
+        if to != current {
+            try bindExec("INSERT INTO schema_migrations(version, applied_at) VALUES(?, ?)",
+                         [.int(Int64(to)), .double(Date().timeIntervalSince1970)])
+        }
+    }
+
+    // MARK: - The keystroke contract
+
+    /// Persist one editor-buffer change synchronously. The caller must not
+    /// paint the character until this returns. One transaction per keystroke;
+    /// with synchronous=FULL the commit fsyncs before returning.
+    public func commitKeystroke(noteID: String, content: String,
+                                at time: TimeInterval = Date().timeIntervalSince1970) throws {
+        try exec("BEGIN IMMEDIATE")
+        do {
+            try bindExec("""
+            INSERT INTO notes(id, content, created, modified, accessed)
+            VALUES(?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                content=excluded.content,
+                modified=excluded.modified,
+                accessed=excluded.accessed
+            """, [.text(noteID), .text(content), .double(time), .double(time), .double(time)])
+            try exec("COMMIT")
+        } catch {
+            try? exec("ROLLBACK")
+            throw error
+        }
+    }
+
+    /// Snapshot a revision when content changed since the last one. Called
+    /// from the derived-data coalescer, never on the keystroke path.
+    public func snapshotRevisionIfNeeded(noteID: String, content: String,
+                                         at time: TimeInterval = Date().timeIntervalSince1970) throws {
+        let last = try scalarOptional(
+            "SELECT content FROM revisions WHERE note_id=? ORDER BY seq DESC LIMIT 1",
+            [.text(noteID)])
+        if last == content { return }
+        let seq = (Int(try scalar(
+            "SELECT COALESCE(MAX(seq), 0) FROM revisions WHERE note_id=?",
+            [.text(noteID)])) ?? 0) + 1
+        try exec("BEGIN IMMEDIATE")
+        do {
+            try bindExec("INSERT INTO revisions(note_id, seq, content, saved_at) VALUES(?, ?, ?, ?)",
+                         [.text(noteID), .int(Int64(seq)), .text(content), .double(time)])
+            try exec("COMMIT")
+        } catch {
+            try? exec("ROLLBACK")
+            throw error
+        }
+    }
+
+    // MARK: - Derived-data coalescer (50 ms idle path)
+
+    /// Refresh the FTS row for one note. Never called on the keystroke path.
+    public func reindex(noteID: String, content: String) throws {
+        try exec("BEGIN IMMEDIATE")
+        do {
+            try bindExec("DELETE FROM fts WHERE note_id=?", [.text(noteID)])
+            try bindExec("INSERT INTO fts(note_id, content) VALUES(?, ?)",
+                         [.text(noteID), .text(content)])
+            try exec("COMMIT")
+        } catch {
+            try? exec("ROLLBACK")
+            throw error
+        }
+    }
+
+    // MARK: - Listing, flags, folders, tags, search, history
+
+    public func notes(folder: Folder) throws -> [Note] {
+        return try queryNotes(
+            "SELECT id, content, flagged, flag_type, folder, created, modified "
+            + "FROM notes WHERE folder=? ORDER BY modified DESC",
+            [.int(Int64(folder.rawValue))])
+    }
+
+    public func flagged() throws -> [Note] {
+        return try queryNotes(
+            "SELECT id, content, flagged, flag_type, folder, created, modified "
+            + "FROM notes WHERE flagged=1 ORDER BY modified DESC", [])
+    }
+
+    public func flag(_ id: String, _ on: Bool, type: Int = 1) throws {
+        try bindExec("UPDATE notes SET flagged=?, flag_type=? WHERE id=?",
+                     [.int(on ? 1 : 0), .int(Int64(on ? type : 0)), .text(id)])
+    }
+
+    public func move(_ id: String, toFolder folder: Folder) throws {
+        try bindExec("UPDATE notes SET folder=? WHERE id=?",
+                     [.int(Int64(folder.rawValue)), .text(id)])
+    }
+
+    @discardableResult
+    public func createNote(id: String, at time: TimeInterval = Date().timeIntervalSince1970) throws -> Note {
+        try bindExec("INSERT INTO notes(id, content, created, modified, accessed) VALUES(?, '', ?, ?, ?)",
+                     [.text(id), .double(time), .double(time), .double(time)])
+        return Note(id: id, content: "", created: time, modified: time)
+    }
+
+    public func note(id: String) throws -> Note? {
+        return try queryNotes(
+            "SELECT id, content, flagged, flag_type, folder, created, modified "
+            + "FROM notes WHERE id=?", [.text(id)]).first
+    }
+
+    public func addTag(_ name: String, to id: String) throws {
+        let tagID = "t:" + name
+        try bindExec("INSERT OR IGNORE INTO tags(id, name) VALUES(?, ?)",
+                     [.text(tagID), .text(name)])
+        try bindExec("INSERT OR IGNORE INTO note_tags(note_id, tag_id) VALUES(?, ?)",
+                     [.text(id), .text(tagID)])
+    }
+
+    public func removeTag(_ name: String, from id: String) throws {
+        try bindExec("DELETE FROM note_tags WHERE note_id=? AND "
+            + "tag_id=(SELECT id FROM tags WHERE name=?)", [.text(id), .text(name)])
+    }
+
+    public func tags(of id: String) throws -> [String] {
+        return try queryRaw(
+            "SELECT t.name FROM tags t JOIN note_tags nt ON nt.tag_id=t.id "
+            + "WHERE nt.note_id=? ORDER BY t.name", [.text(id)]) { row in
+            row.text(0)
+        }
+    }
+
+    /// Search runs against the FTS index and falls back to LIKE, so results
+    /// stay correct even before the coalescer catches up on a fresh import.
+    public func search(_ term: String) throws -> [Note] {
+        let ftsIDs = try queryRaw(
+            "SELECT notes.id FROM fts JOIN notes ON notes.id = fts.note_id "
+            + "WHERE fts MATCH ? ORDER BY notes.modified DESC",
+            [.text(term)]) { row in row.text(0) }
+        if !ftsIDs.isEmpty {
+            let ids = ftsIDs.map { "'" + $0.replacingOccurrences(of: "'", with: "''") + "'" }
+                .joined(separator: ",")
+            return try queryNotes(
+                "SELECT id, content, flagged, flag_type, folder, created, modified "
+                + "FROM notes WHERE id IN (" + ids + ") ORDER BY modified DESC", [])
+        }
+        return try queryNotes(
+            "SELECT id, content, flagged, flag_type, folder, created, modified "
+            + "FROM notes WHERE content LIKE ? ORDER BY modified DESC",
+            [.text("%" + term.replacingOccurrences(of: "'", with: "''") + "%")])
+    }
+
+    public func revisions(of id: String) throws -> [(seq: Int, content: String, savedAt: TimeInterval)] {
+        return try queryRaw(
+            "SELECT seq, content, saved_at FROM revisions WHERE note_id=? ORDER BY seq",
+            [.text(id)]) { row in
+            (Int(row.int(0)), row.text(1), row.double(2))
+        }
+    }
+
+    public func revisionContent(noteID: String, seq: Int) throws -> String? {
+        return try scalarOptional(
+            "SELECT content FROM revisions WHERE note_id=? AND seq=?",
+            [.text(noteID), .int(Int64(seq))])
+    }
+
+    // MARK: - SQL plumbing
+
+    private func exec(_ sql: String) throws {
+        var err: UnsafeMutablePointer<CChar>?
+        let rc = sqlite3_exec(handle, sql, nil, nil, &err)
+        guard rc == SQLITE_OK else {
+            let d = err.map { String(cString: $0) } ?? "rc=\(rc)"
+            sqlite3_free(err)
+            throw StoreError.exec(sql, d)
+        }
+    }
+
+    private func prepare(_ sql: String, _ binds: [Value]) throws -> OpaquePointer? {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(handle, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else {
+            throw StoreError.exec(sql, String(cString: sqlite3_errmsg(handle)))
+        }
+        for (i, v) in binds.enumerated() {
+            let idx = Int32(i + 1)
+            switch v {
+            case .text(let s): sqlite3_bind_text(stmt, idx, s, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+            case .int(let n): sqlite3_bind_int64(stmt, idx, n)
+            case .double(let d): sqlite3_bind_double(stmt, idx, d)
+            }
+        }
+        return stmt
+    }
+
+    private func bindExec(_ sql: String, _ binds: [Value]) throws {
+        let stmt = try prepare(sql, binds)
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_step(stmt) == SQLITE_DONE else {
+            throw StoreError.step(sql, String(cString: sqlite3_errmsg(handle)))
+        }
+    }
+
+    private func scalar(_ sql: String, _ binds: [Value] = []) throws -> String {
+        return try scalarOptional(sql, binds) ?? ""
+    }
+
+    /// First column of the first row; nil when the query returns no row.
+    private func scalarOptional(_ sql: String, _ binds: [Value] = []) throws -> String? {
+        let stmt = try prepare(sql, binds)
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_step(stmt) == SQLITE_ROW else {
+            if sqlite3_errcode(handle) == SQLITE_OK || sqlite3_errcode(handle) == SQLITE_DONE {
+                return nil
+            }
+            throw StoreError.step(sql, String(cString: sqlite3_errmsg(handle)))
+        }
+        return sqlite3_column_text(stmt, 0).map { String(cString: $0) }
+    }
+
+    private func queryNotes(_ sql: String, _ binds: [Value]) throws -> [Note] {
+        let stmt = try prepare(sql, binds)
+        defer { sqlite3_finalize(stmt) }
+        var out: [Note] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            out.append(Note(
+                id: columnText(stmt, 0),
+                content: columnText(stmt, 1),
+                flagged: sqlite3_column_int64(stmt, 2) != 0,
+                flagType: Int(sqlite3_column_int64(stmt, 3)),
+                folder: Int(sqlite3_column_int64(stmt, 4)),
+                created: sqlite3_column_double(stmt, 5),
+                modified: sqlite3_column_double(stmt, 6)))
+        }
+        return out
+    }
+
+    private func queryRaw<T>(_ sql: String, _ binds: [Value],
+                             _ map: (Row) -> T) throws -> [T] {
+        let stmt = try prepare(sql, binds)
+        defer { sqlite3_finalize(stmt) }
+        var out: [T] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            out.append(map(Row(stmt: stmt!)))
+        }
+        return out
+    }
+
+    struct Row {
+        let stmt: OpaquePointer
+        func text(_ i: Int32) -> String { columnText(stmt, i) }
+        func int(_ i: Int32) -> Int64 { sqlite3_column_int64(stmt, i) }
+        func double(_ i: Int32) -> TimeInterval { sqlite3_column_double(stmt, i) }
+    }
+}
+
+private func columnText(_ stmt: OpaquePointer?, _ i: Int32) -> String {
+    sqlite3_column_text(stmt, i).map { String(cString: $0) } ?? ""
+}
+
+// MARK: - Sync support
+
+extension NoteStore {
+    func readWatermark(peer: String, direction: String) throws -> Double {
+        return Double(try scalar(
+            "SELECT " + direction + " FROM sync_state WHERE peer=?",
+            [.text(peer)])) ?? 0
+    }
+
+    func writeWatermark(peer: String, direction: String, value: Double) throws {
+        try bindExec(
+            "INSERT INTO sync_state(peer, " + direction + ") VALUES(?, ?) "
+            + "ON CONFLICT(peer) DO UPDATE SET " + direction + "=excluded." + direction,
+            [.text(peer), .double(value)])
+    }
+}
+
+public struct ChangedNote: Codable, Sendable {
+    public var id: String
+    public var content: String
+    public var folder: Int
+    public var flagged: Bool
+    public var flagType: Int
+    public var modified: TimeInterval
+    public var revision: Int
+
+    public init(id: String, content: String, folder: Int, flagged: Bool,
+                flagType: Int, modified: TimeInterval, revision: Int) {
+        self.id = id
+        self.content = content
+        self.folder = folder
+        self.flagged = flagged
+        self.flagType = flagType
+        self.modified = modified
+        self.revision = revision
+    }
+}
+
+extension NoteStore {
+    /// Changed (created, edited, moved, flagged) since the watermark. The
+    /// row's `modified` timestamp doubles as the per-note revision for
+    /// watermark comparison until the server issues its own counters.
+    public func changedSince(_ watermark: Double) throws -> [ChangedNote] {
+        let stmt = try prepare(
+            "SELECT id, content, folder, flagged, flag_type, modified FROM notes "
+            + "WHERE modified > ? ORDER BY modified", [.double(watermark)])
+        defer { sqlite3_finalize(stmt) }
+        var out: [ChangedNote] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            out.append(ChangedNote(
+                id: columnText(stmt, 0),
+                content: columnText(stmt, 1),
+                folder: Int(sqlite3_column_int64(stmt, 2)),
+                flagged: sqlite3_column_int64(stmt, 3) != 0,
+                flagType: Int(sqlite3_column_int64(stmt, 4)),
+                modified: sqlite3_column_double(stmt, 5),
+                revision: Int(sqlite3_column_double(stmt, 5))))
+        }
+        return out
+    }
+
+    /// Apply one remote change. Returns true when the note changed.
+    /// Last-writer-wins by `modified`; on a true conflict (local content
+    /// differs and is newer-or-equal), the local content is copied aside as
+    /// a conflict copy first, so nothing is ever destroyed.
+    public func applyRemote(change: ChangedNote, peer: String,
+                            conflictTitle: String) throws -> Bool {
+        if let local = try note(id: change.id) {
+            if local.content == change.content && local.folder == change.folder
+                && local.flagged == change.flagged {
+                return false
+            }
+            if change.modified > local.modified {
+                // Remote wins; the differing local content is copied aside
+                // first so the reconciliation never destroys a keystroke.
+                if local.content != change.content {
+                    let copyID = UUID().uuidString
+                    let t = Date().timeIntervalSince1970
+                    try bindExec(
+                        "INSERT INTO notes(id, content, created, modified, accessed) "
+                        + "VALUES(?, ?, ?, ?, ?)",
+                        [.text(copyID),
+                         .text(conflictTitle + "\n\n" + local.content),
+                         .double(t), .double(t), .double(t)])
+                }
+                try bindExec(
+                    "UPDATE notes SET content=?, folder=?, flagged=?, flag_type=?, modified=? WHERE id=?",
+                    [.text(change.content), .int(Int64(change.folder)),
+                     .int(change.flagged ? 1 : 0), .int(Int64(change.flagType)),
+                     .double(change.modified), .text(change.id)])
+                try reindex(noteID: change.id, content: change.content)
+                return true
+            }
+            // Local is newer or equal: it already won; nothing to apply.
+            return false
+        }
+        try bindExec(
+            "INSERT INTO notes(id, content, folder, flagged, flag_type, created, modified, accessed) "
+            + "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+            [.text(change.id), .text(change.content), .int(Int64(change.folder)),
+             .int(change.flagged ? 1 : 0), .int(Int64(change.flagType)),
+             .double(change.modified), .double(change.modified), .double(change.modified)])
+        try reindex(noteID: change.id, content: change.content)
+        return true
+    }
+}

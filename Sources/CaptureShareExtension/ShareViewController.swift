@@ -1,6 +1,6 @@
 import UIKit
 import Social
-import OmaspoolCore
+import OmacatchCore
 
 /// Share-sheet capture: the selected text lands as a new note in the same
 /// store the app uses, through the same per-keystroke persistence contract.
@@ -24,7 +24,7 @@ final class ShareViewController: UIViewController {
 
     private func capture(text: String) {
         let dir = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.co.joshuaswarren.omaspool")
+            forSecurityApplicationGroupIdentifier: "group.co.joshuaswarren.omacatch")
         guard let dir else {
             extensionContext?.completeRequest(returningItems: nil)
             return

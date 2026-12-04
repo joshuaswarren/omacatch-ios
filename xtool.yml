@@ -1,4 +1,4 @@
 version: 1
-bundleID: co.joshuaswarren.omaspool
-product: OmaspoolApp
-infoPath: Sources/OmaspoolApp/Resources/Info.plist
+bundleID: co.joshuaswarren.omacatch
+product: OmacatchApp
+infoPath: Sources/OmacatchApp/Resources/Info.plist
