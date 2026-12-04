@@ -1,10 +1,10 @@
+import Foundation
+import OmacatchCore
 #if canImport(SwiftUI)
 import SwiftUI
-import OmacatchCore
 
-#if canImport(SwiftUI)
-/// Milestone 2 surfaces: the tags chip bar, the workspace picker, the
-/// history viewer with one-tap restore, and the action runner.
+// MARK: - M2 surfaces: tags chip bar, history restore, workspace picker
+
 struct TagBarView: View {
     let store: NoteStore
     let noteID: String
@@ -22,8 +22,7 @@ struct TagBarView: View {
                                 try? store.removeTag(tag, from: noteID)
                                 reload()
                             } label: {
-                                Image(systemName: "xmark")
-                                    .font(.caption2)
+                                Image(systemName: "xmark").font(.caption2)
                             }
                         }
                         .padding(.horizontal, 8).padding(.vertical, 3)
@@ -117,5 +116,65 @@ struct WorkspacePicker: View {
     }
 }
 
-#endif
+// MARK: - Settings (M4): timeout, font, spacing, margins, sync
+
+struct SettingsView: View {
+    let storePath: String
+    @State private var settings = AppSettings()
+    @State private var timeoutIndex = 3
+    @State private var serverURL = ""
+    @State private var tokenPath = ""
+
+    private static let timeoutChoices: [Double?] =
+        [0, 30, 60, 300, 900, 3600, nil]
+    private static let timeoutLabels =
+        ["0s", "30s", "60s", "5m", "15m", "1h", "Never"]
+
+    init(store: NoteStore) {
+        self.storePath = store.path
+        let loaded = AppSettings.loadSettings(path: store.path)
+        _settings = State(initialValue: loaded)
+        _timeoutIndex = State(initialValue: Self.timeoutChoices
+            .firstIndex { $0 == loaded.newNoteAfterSeconds } ?? 3)
+        _serverURL = State(initialValue: loaded.syncServerURL ?? "")
+        _tokenPath = State(initialValue: loaded.syncTokenPath ?? "")
+    }
+
+    var body: some View {
+        Form {
+            Section("New note after") {
+                Picker("Create a new note after", selection: $timeoutIndex) {
+                    ForEach(0..<Self.timeoutLabels.count, id: \.self) { i in
+                        Text(Self.timeoutLabels[i]).tag(i)
+                    }
+                }
+                .pickerStyle(.inline)
+            }
+            Section("Editor") {
+                Stepper("Font size: \(Int(settings.editorFontSize))",
+                        value: $settings.editorFontSize, in: 12...32)
+                Stepper("Line spacing: \(Int(settings.lineSpacing))",
+                        value: $settings.lineSpacing, in: 0...16)
+                Stepper("Margins: \(Int(settings.editorMargins))",
+                        value: $settings.editorMargins, in: 0...32)
+            }
+            Section("Sync (your tailnet server)") {
+                TextField("Server URL", text: $serverURL)
+                    .keyboardType(.URL)
+                    .autocorrectionDisabled()
+                TextField("Token file path", text: $tokenPath)
+                    .autocorrectionDisabled()
+            }
+        }
+        .navigationTitle("Settings")
+        .onDisappear { persist() }
+    }
+
+    private func persist() {
+        settings.newNoteAfterSeconds = Self.timeoutChoices[timeoutIndex]
+        settings.syncServerURL = serverURL.isEmpty ? nil : serverURL
+        settings.syncTokenPath = tokenPath.isEmpty ? nil : tokenPath
+        AppSettings.saveSettings(settings, path: storePath)
+    }
+}
 #endif

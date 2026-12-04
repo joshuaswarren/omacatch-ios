@@ -144,6 +144,5 @@ private extension Array where Element == (id: String, name: String, spec: String
         return rankNamed(self, query: query, name: { $0.name })
     }
 }
-
 #endif
 #endif

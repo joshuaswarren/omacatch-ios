@@ -89,7 +89,8 @@ struct RootView: View {
     @State private var switcherOpen = false
 
     enum Pane: Hashable {
-        case capture, inbox, flagged, archive, trash, search, tags, history
+        case capture, inbox, flagged, archive, trash, search, tags, history,
+             settings
     }
 
     var body: some View {
@@ -141,6 +142,9 @@ struct RootView: View {
             HistoryView(model: model)
                 .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
                 .tag(Pane.history)
+            SettingsEntry(model: model)
+                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(Pane.settings)
         }
         .toolbar {
             ToolbarItem(placement: trailingPlacement) {
@@ -198,12 +202,22 @@ struct CaptureEditorView: View {
         Group {
             if let session {
                 VStack(alignment: .leading, spacing: 0) {
-                    // The editor is the screen: with the keyboard up nothing
-                    // else competes - the tab bar hides and the tag bar
-                    // collapses into a slim keyboard accessory.
+                    // Tags at the TOP like the reference: subtle when empty,
+                    // hidden while the keyboard is up.
+                    if !session.keyboardUp, let store = session.store {
+                        TagPillBar(store: store, noteID: session.noteID)
+                            .padding(.horizontal, 12)
+                            .padding(.top, 8)
+                    }
                     TextEditor(text: Binding(
                         get: { session.content },
                         set: { session.content = $0 }))
+                        .overlay(alignment: .bottom) {
+                            if !session.keyboardUp, let badge = model.syncBadge {
+                                BottomStatusBar(session: session,
+                                                syncState: badge)
+                            }
+                        }
                         .focused($focused)
                         .onAppear {
                             focused = true
@@ -216,13 +230,7 @@ struct CaptureEditorView: View {
                             focused = up
                         }
                         .padding(8)
-                    #if os(iOS)
-                    if !focused, let store = session.store {
-                        TagBarView(store: store, noteID: session.noteID)
-                            .padding(.horizontal, 12)
-                            .padding(.bottom, 8)
-                    }
-                    #endif
+
                 }
             } else {
                 Text("Store unavailable").foregroundColor(.secondary)
@@ -328,6 +336,5 @@ struct HistoryView: View {
         entries = (try? store.revisions(of: noteID ?? "")) ?? []
     }
 }
-
 #endif
 #endif

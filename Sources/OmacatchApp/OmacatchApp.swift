@@ -33,6 +33,8 @@ final class AppModel: ObservableObject {
     @Published var requestedPane: RootPane?
     /// The tag sheet over the capture editor (keyboard-up flow).
     @Published var tagSheet = false
+    @Published var syncBadge = SyncBadge()
+    var liveSync: LiveSync?
     @Published var tagFilter: String?
     @Published var workspaceFilter: WorkspaceFilter?
     /// Coalescer handle for derived data; content never waits on it.
@@ -48,7 +50,20 @@ final class AppModel: ObservableObject {
             }
         }
         if capture == nil {
-            capture = CaptureSession(store: store, coalescer: coalescer)
+            let settings = AppSettings.loadSettings(path: store!.path)
+            // Empty-note sweep on foreground: never accumulate empties.
+            _ = try? store?.sweepEmptyNotes()
+            capture = CaptureSession(store: store, coalescer: coalescer,
+                                     settings: settings)
+            if let urlString = settings.syncServerURL,
+               let url = URL(string: urlString), let tp = settings.syncTokenPath {
+                let sync = LiveSync(store: store,
+                                    config: .init(serverURL: url,
+                                                  tokenPath: tp))
+                syncBadge.bind(sync)
+                sync.start()
+                liveSync = sync
+            }
         }
     }
 
@@ -150,9 +165,20 @@ final class CaptureSession: ObservableObject {
     }
 
     init(store: NoteStore?, coalescer: DerivedDataCoalescer?,
-         initial: String = "") {
+         initial: String = "", settings: AppSettings = AppSettings(),
+         lastOpen: (id: String, content: String, modified: TimeInterval)? = nil) {
         self.store = store
         self.coalescer = coalescer
+        // New Note After: reuse the last open note inside the window,
+        // fresh note after the timeout (or when it never closes).
+        if let lastOpen,
+           let timeout = settings.newNoteAfterSeconds,
+           Date().timeIntervalSince1970 - lastOpen.modified <= timeout {
+            self.noteID = lastOpen.id
+            self.content = lastOpen.content
+            super.init()
+            return
+        }
         self.noteID = UUID().uuidString
         self.content = initial
         if let store {
@@ -207,6 +233,5 @@ final class DerivedDataCoalescer: @unchecked Sendable {
         }
     }
 }
-
 #endif
 #endif
