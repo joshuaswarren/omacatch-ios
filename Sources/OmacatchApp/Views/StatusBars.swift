@@ -42,8 +42,10 @@ struct BottomStatusBar: View {
     }
 }
 
-/// Observable bridge for the sync state.
-final class SyncBadge: ObservableObject {
+/// Observable bridge for the sync state. @unchecked: the published state
+/// mutates on the main actor only (the bind hop guarantees it); the class
+/// holds no other mutable state.
+final class SyncBadge: ObservableObject, @unchecked Sendable {
     @Published var state: LiveSync.SyncState = .idle
 
     func bind(_ sync: LiveSync) {
