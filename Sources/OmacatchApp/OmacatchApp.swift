@@ -59,7 +59,7 @@ final class AppModel: ObservableObject {
             }
         }
         if capture == nil, let store {
-            settings = AppSettings.loadSettings(path: store.path)
+            settings = NoteStore.loadSettings(path: store.path)
             // Empty-note sweep on foreground: never accumulate empties.
             _ = try? store.sweepEmptyNotes()
             capture = CaptureSession(store: store, coalescer: coalescer,
