@@ -1,6 +1,8 @@
+#if canImport(WidgetKit)
 import WidgetKit
 import SwiftUI
 
+#if canImport(WidgetKit)
 /// The capture widget family: one single-note capture tile plus a grid
 /// variant, both deep-linking into the editor with the store pre-opened.
 struct CaptureEntry: TimelineEntry {
@@ -47,3 +49,6 @@ struct CaptureWidget: Widget {
         #endif
     }
 }
+
+#endif
+#endif

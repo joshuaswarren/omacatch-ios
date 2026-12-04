@@ -1,6 +1,8 @@
+#if canImport(SwiftUI)
 import SwiftUI
 import OmacatchCore
 
+#if canImport(SwiftUI)
 /// Milestone 2 surfaces: the tags chip bar, the workspace picker, the
 /// history viewer with one-tap restore, and the action runner.
 struct TagBarView: View {
@@ -114,3 +116,6 @@ struct WorkspacePicker: View {
         workspaces = (try? store.workspaces()) ?? []
     }
 }
+
+#endif
+#endif
