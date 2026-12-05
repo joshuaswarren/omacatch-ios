@@ -38,6 +38,14 @@ The persistence core is plain Swift + system SQLite and builds anywhere:
 swift build && swift test
 ```
 
+The multi-device sync soak runs the real Python service on loopback. Point it
+at a checkout of `joshuaswarren/omacatch` (Python 3.11+):
+
+```sh
+OMACATCH_SYNC_SERVER=/path/to/omacatch/server/omacatch_sync.py \
+  ./scripts/check-sync-soak.sh
+```
+
 The app targets build with [xtool](https://github.com/xtool-org/xtool)
 on the mac (the same path the Main Status app ships through):
 

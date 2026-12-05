@@ -112,6 +112,28 @@ final class SyncFastForwardTests: XCTestCase {
         })
     }
 
+    func testPeerConflictCopyDoesNotDuplicateLocalCopy() throws {
+        let store = try tempStore()
+        try seed(store, "dv2", "v1", modified: 100)
+        try store.commitKeystroke(noteID: "dv2", content: "local edit",
+                                  at: 200)
+        // The service already preserved our loser in its answer. Applying
+        // that answer must not mint a second copy of the same content.
+        let peerCopy = row(
+            "peer-copy",
+            "local edit (conflict 2026-12-04 18:42:00)\n\nlocal edit",
+            modified: 200)
+        let summary = try store.mergeBundle(bundle([
+            peerCopy, row("dv2", "peer edit", modified: 300)]))
+        XCTAssertEqual(summary.conflicted, 1)
+        XCTAssertEqual(try store.note(id: "dv2")?.content, "peer edit")
+        let copies = try store.notes(folder: .inbox).filter {
+            $0.content.contains("(conflict ")
+                && $0.content.contains("local edit")
+        }
+        XCTAssertEqual(copies.map { $0.id }, ["peer-copy"])
+    }
+
     func testAppliedRowsLandInFTS() throws {
         let store = try tempStore()
         _ = try store.mergeBundle(bundle([
