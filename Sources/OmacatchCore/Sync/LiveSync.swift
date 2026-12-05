@@ -101,7 +101,17 @@ public final class LiveSync: @unchecked Sendable {
     }
 
     func pull() {
-        pushPull()
+        Task { [weak self] in
+            _ = await self?.pullAsync()
+        }
+    }
+
+    func pullAndWait() async -> SyncState {
+        await pullAsync()
+    }
+
+    func pushAndWait() async -> SyncState {
+        await pushPullAsync()
     }
 
     /// Every state callback lands on the main queue (the badge publishes
@@ -114,11 +124,49 @@ public final class LiveSync: @unchecked Sendable {
 
     private func pushPull() {
         Task { [weak self] in
-            await self?.pushPullAsync()
+            _ = await self?.pushPullAsync()
         }
     }
 
-    private func pushPullAsync() async {
+    private func pullAsync() async -> SyncState {
+        notify(.syncing)
+        do {
+            var req = URLRequest(url: config.serverURL
+                .appendingPathComponent("v1/sync"))
+            req.setValue("Bearer " + (try config.bearer()),
+                         forHTTPHeaderField: "Authorization")
+            if let etag = lastETag {
+                req.setValue(etag, forHTTPHeaderField: "If-None-Match")
+            }
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            guard let http = resp as? HTTPURLResponse else {
+                throw SyncError.offline("no response")
+            }
+            lastETag = (http.allHeaderFields["ETag"] as? String)
+                ?? (http.value(forHTTPHeaderField: "Etag"))
+            if http.statusCode == 304 {
+                return await pushPullAsync()
+            }
+            guard http.statusCode == 200 else {
+                let state = SyncState.failed("HTTP \(http.statusCode)")
+                notify(state)
+                return state
+            }
+            let summary = try applyMergedData(data, pushed: false)
+            onAppliedNotes?(summary.applied)
+            return await pushPullAsync()
+        } catch let error as SyncError {
+            let state = SyncState.failed(error.description)
+            onState?(state)
+            return state
+        } catch {
+            let state = SyncState.failed(error.localizedDescription)
+            onState?(state)
+            return state
+        }
+    }
+
+    private func pushPullAsync() async -> SyncState {
         notify(.syncing)
         do {
             let bundle = try conn.exportBundle()
@@ -139,16 +187,39 @@ public final class LiveSync: @unchecked Sendable {
             guard http.statusCode == 200 else {
                 // Report once here; the catch arms below stay for the
                 // thrown-path errors only.
-                notify(.failed("HTTP \(http.statusCode)"))
-                return
+                let state = SyncState.failed("HTTP \(http.statusCode)")
+                notify(state)
+                return state
             }
             lastETag = (http.allHeaderFields["ETag"] as? String)
                 ?? (http.value(forHTTPHeaderField: "Etag"))
-            guard let merged = try? JSONSerialization.jsonObject(
-                with: data) as? [String: Any] else {
-                throw SyncError.badPayload("not a bundle")
-            }
-            let summary = try conn.merge(merged, now: Date())
+            let summary = try applyMergedData(data, pushed: true)
+            onAppliedNotes?(summary.applied)
+            let state = SyncState.ok(Date())
+            notify(state)
+            _ = (summary.created, summary.updated, summary.conflicted)
+            return state
+        } catch let error as SyncError {
+            // 304 handling: URLSession throws nothing; the server answers
+            // 200 with the merged bundle either way (POST contract).
+            let state = SyncState.failed(error.description)
+            onState?(state)
+            return state
+        } catch {
+            let state = SyncState.failed(error.localizedDescription)
+            onState?(state)
+            return state
+        }
+    }
+
+    private func applyMergedData(_ data: Data, pushed: Bool) throws
+        -> MergeSummary {
+        guard let merged = try? JSONSerialization.jsonObject(
+            with: data) as? [String: Any] else {
+            throw SyncError.badPayload("not a bundle")
+        }
+        let summary = try conn.merge(merged, now: Date())
+        if pushed {
             // Stamp the pushed notes: they are now on the server, so a
             // local sweep of their empty placeholders cannot resurrect
             // from a re-push. The stamp is the note's own `modified` —
@@ -157,15 +228,7 @@ public final class LiveSync: @unchecked Sendable {
             // stored version and mask a genuine conflict.
             try conn.exec(
                 "UPDATE notes SET synced_at=modified WHERE synced_at IS NULL")
-            onAppliedNotes?(summary.applied)
-            notify(.ok(Date()))
-            _ = (summary.created, summary.updated, summary.conflicted)
-        } catch let error as SyncError {
-            // 304 handling: URLSession throws nothing; the server answers
-            // 200 with the merged bundle either way (POST contract).
-            onState?(.failed(error.description))
-        } catch {
-            onState?(.failed(error.localizedDescription))
         }
+        return summary
     }
 }

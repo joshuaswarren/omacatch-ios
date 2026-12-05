@@ -72,10 +72,6 @@ public enum SyncBundle {
 
     static func mergeBody(_ remote: [String: Any], into store: SyncApplying,
                           now: Date) throws -> MergeSummary {
-        let df = DateFormatter()
-        df.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        let stamp = df.string(from: now)
-
         var created = 0, conflicted = 0, updated = 0
         let rows = (remote["notes"] as? [[String: Any]]) ?? []
         // Strict per-row parse: a malformed row throws INSIDE the merge
@@ -111,6 +107,9 @@ public enum SyncBundle {
             return (id, content, Int(folder), Int(flagged), Int(flagType),
                     created, modified, accessed)
         }
+        let remoteConflictPayloads = Set(rows.compactMap {
+            conflictPayload($0["content"] as? String ?? "")
+        })
         var applied: [AppliedNote] = []
         for rrow in rows {
             let strict = try strictRow(rrow)
@@ -155,15 +154,18 @@ public enum SyncBundle {
                 let loser: LocalMirror = winnerIsRemote
                     ? LocalMirror(from: local)
                     : LocalMirror(strict: strict)
-                let copyID = UUID().uuidString
-                let copyContent = SyncBundle.conflictTitle(
-                    loser.content, now: now) + "\n\n" + loser.content
-                try store.syncInsertRawNote(id: copyID, content: copyContent,
-                    folder: loser.folder, flagged: loser.flagged,
-                    flagType: loser.flagType, created: loser.created,
-                    modified: loser.modified, accessed: now.timeIntervalSince1970)
-                applied.append(AppliedNote(id: copyID, content: copyContent,
-                                           modified: loser.modified))
+                if !remoteConflictPayloads.contains(loser.content) {
+                    let copyID = UUID().uuidString
+                    let copyContent = SyncBundle.conflictTitle(
+                        loser.content, now: now) + "\n\n" + loser.content
+                    try store.syncInsertRawNote(id: copyID,
+                        content: copyContent, folder: loser.folder,
+                        flagged: loser.flagged, flagType: loser.flagType,
+                        created: loser.created, modified: loser.modified,
+                        accessed: now.timeIntervalSince1970)
+                    applied.append(AppliedNote(id: copyID,
+                        content: copyContent, modified: loser.modified))
+                }
                 conflicted += 1
                 if winnerIsRemote {
                     try store.syncApplyRemoteContent(rrow)
@@ -212,6 +214,13 @@ public enum SyncBundle {
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd HH:mm:ss"
         return title + " (conflict " + df.string(from: now) + ")"
+    }
+
+    static func conflictPayload(_ content: String) -> String? {
+        let parts = content.components(separatedBy: "\n\n")
+        guard parts.count > 1,
+              parts[0].contains("(conflict ") else { return nil }
+        return parts.dropFirst().joined(separator: "\n\n")
     }
 }
 
