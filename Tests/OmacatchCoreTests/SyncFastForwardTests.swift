@@ -134,6 +134,36 @@ final class SyncFastForwardTests: XCTestCase {
         XCTAssertEqual(copies.map { $0.id }, ["peer-copy"])
     }
 
+    func testDroppedRemoteCopyDoesNotSuppressLocalCopy() throws {
+        let store = try tempStore()
+        try seed(store, "dv3", "v1", modified: 100)
+        try store.commitKeystroke(noteID: "dv3", content: "local edit",
+                                  at: 200)
+        // A local note already sits ahead of base under the remote copy's
+        // id, so the copy row stale-drops: its payload never lands, and it
+        // must NOT suppress the copy this merge owes the loser.
+        try seed(store, "peer-copy", "our own note", modified: 50)
+        try store.commitKeystroke(noteID: "peer-copy",
+                                  content: "our own note v2", at: 60)
+        let staleCopy = row(
+            "peer-copy",
+            "local edit (conflict 2026-12-04 18:42:00)\n\nlocal edit",
+            modified: 50)
+        let summary = try store.mergeBundle(bundle([
+            staleCopy, row("dv3", "peer edit", modified: 300)]))
+        XCTAssertEqual(summary.conflicted, 1)
+        XCTAssertEqual(try store.note(id: "dv3")?.content, "peer edit")
+        XCTAssertEqual(try store.note(id: "peer-copy")?.content,
+                       "our own note v2")
+        let copies = try store.notes(folder: .inbox).filter {
+            $0.content.contains("(conflict ")
+                && $0.content.contains("local edit")
+        }
+        XCTAssertEqual(copies.count, 1,
+                       "a remote copy that did not survive the merge must not "
+                       + "suppress the local conflict copy")
+    }
+
     func testAppliedRowsLandInFTS() throws {
         let store = try tempStore()
         _ = try store.mergeBundle(bundle([

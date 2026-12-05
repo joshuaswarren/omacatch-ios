@@ -4,6 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 : "${OMACATCH_SYNC_SERVER:?set OMACATCH_SYNC_SERVER to the omacatch_sync.py path}"
+if [[ ! -f "$OMACATCH_SYNC_SERVER" ]]; then
+    echo "error: OMACATCH_SYNC_SERVER does not point at omacatch_sync.py: $OMACATCH_SYNC_SERVER" >&2
+    echo "the soak gate must never pass on an XCTSkip-only run" >&2
+    exit 2
+fi
 
 if [[ -n "${OMACATCH_SYNC_PYTHON:-}" ]]; then
     PYTHON_BIN="$OMACATCH_SYNC_PYTHON"
