@@ -2,7 +2,9 @@
 """Fail if the real sync-server soak is not wired into CI."""
 from __future__ import annotations
 
+import os
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -25,6 +27,27 @@ required = [
      "server.stop()" in tests and "try await server.start()" in tests),
     ("tests assert one preserved loser copy",
      "PreservesOneLoserCopy" in tests and "count, 1" in tests),
+]
+
+def _gate_exit(env_overrides):
+    env = dict(os.environ)
+    env.pop("OMACATCH_SYNC_SERVER", None)
+    env.pop("OMACATCH_SYNC_PYTHON", None)
+    env.update(env_overrides)
+    run = subprocess.run(
+        ["bash", "scripts/check-sync-soak.sh"],
+        cwd=ROOT, env=env, capture_output=True, text=True)
+    return run.returncode
+
+
+required += [
+    # The gate must fail closed: a soak that cannot find the service must
+    # never exit 0 on an XCTSkip-only run. Both checks exit before swift.
+    ("script fails when OMACATCH_SYNC_SERVER is unset",
+     _gate_exit({}) != 0),
+    ("script fails when OMACATCH_SYNC_SERVER points at a missing file",
+     _gate_exit(
+         {"OMACATCH_SYNC_SERVER": "/nonexistent/omacatch_sync.py"}) != 0),
 ]
 
 failed = [name for name, ok in required if not ok]

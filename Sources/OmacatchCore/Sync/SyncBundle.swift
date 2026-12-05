@@ -107,9 +107,30 @@ public enum SyncBundle {
             return (id, content, Int(folder), Int(flagged), Int(flagType),
                     created, modified, accessed)
         }
-        let remoteConflictPayloads = Set(rows.compactMap {
-            conflictPayload($0["content"] as? String ?? "")
-        })
+        // A peer-supplied conflict copy may suppress the local copy only
+        // when the peer's copy row survives this merge. Every merge path
+        // except one leaves the copy's payload behind: the row lands
+        // verbatim, matches a local row already, or loses a divergence and
+        // is itself copied aside. The one path that discards remote
+        // content is the stale-drop (a local note moved past base while
+        // the row sits at or under base); trusting a payload from a row
+        // that drops would lose the loser's content entirely.
+        var remoteConflictPayloads = Set<String>()
+        for rrow in rows {
+            guard let payload = conflictPayload(
+                rrow["content"] as? String ?? "") else { continue }
+            let strict = try strictRow(rrow)
+            var survives = true
+            if let local = try store.syncNote(id: strict.id),
+               local.content != strict.content {
+                let base = try store.syncNoteSyncedAt(strict.id) ?? 0
+                survives = !(local.modified > base
+                             && strict.modified <= base)
+            }
+            if survives {
+                remoteConflictPayloads.insert(payload)
+            }
+        }
         var applied: [AppliedNote] = []
         for rrow in rows {
             let strict = try strictRow(rrow)
