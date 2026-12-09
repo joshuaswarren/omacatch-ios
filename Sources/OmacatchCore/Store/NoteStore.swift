@@ -75,6 +75,7 @@ public final class NoteStore {
             throw StoreError.open(d)
         }
         self.handle = h
+        try exec("PRAGMA busy_timeout=5000")
         try exec("PRAGMA journal_mode=WAL")
         try exec("PRAGMA synchronous=\(synchronousFull ? "FULL" : "NORMAL")")
         try exec("PRAGMA foreign_keys=ON")
@@ -97,13 +98,21 @@ public final class NoteStore {
 
     // MARK: - Migrations
 
+    private func hasColumn(_ column: String, in table: String) throws -> Bool {
+        let target = column.lowercased()
+        let cols = try queryRaw("PRAGMA table_info(\(table))", []) { row in
+            row.text(1).lowercased()
+        }
+        return cols.contains(target)
+    }
+
     private func migrate() throws {
         try exec("CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at REAL NOT NULL)")
         let current = Int(try scalar("SELECT COALESCE(MAX(version), 0) FROM schema_migrations")) ?? 0
         var to = current
         if to < 1 {
             try exec("""
-            CREATE TABLE notes(
+            CREATE TABLE IF NOT EXISTS notes(
                 id TEXT PRIMARY KEY,
                 content TEXT NOT NULL DEFAULT '',
                 flagged INTEGER NOT NULL DEFAULT 0,
@@ -116,25 +125,25 @@ public final class NoteStore {
                 permalink TEXT)
             """)
             try exec("""
-            CREATE TABLE revisions(
+            CREATE TABLE IF NOT EXISTS revisions(
                 note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
                 seq INTEGER NOT NULL,
                 content TEXT NOT NULL,
                 saved_at REAL NOT NULL,
                 PRIMARY KEY(note_id, seq))
             """)
-            try exec("CREATE TABLE tags(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
+            try exec("CREATE TABLE IF NOT EXISTS tags(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
             try exec("""
-            CREATE TABLE note_tags(
+            CREATE TABLE IF NOT EXISTS note_tags(
                 note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
                 tag_id TEXT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
                 PRIMARY KEY(note_id, tag_id))
             """)
-            try exec("CREATE INDEX idx_notes_modified ON notes(modified DESC)")
-            try exec("CREATE INDEX idx_notes_folder ON notes(folder, modified DESC)")
-            try exec("CREATE VIRTUAL TABLE fts USING fts5(note_id UNINDEXED, content, tokenize='unicode61')")
+            try exec("CREATE INDEX IF NOT EXISTS idx_notes_modified ON notes(modified DESC)")
+            try exec("CREATE INDEX IF NOT EXISTS idx_notes_folder ON notes(folder, modified DESC)")
+            try exec("CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(note_id UNINDEXED, content, tokenize='unicode61')")
             try exec("""
-            CREATE TABLE sync_state(
+            CREATE TABLE IF NOT EXISTS sync_state(
                 peer TEXT PRIMARY KEY,
                 pushed_watermark REAL NOT NULL DEFAULT 0,
                 pulled_watermark REAL NOT NULL DEFAULT 0)
@@ -142,11 +151,11 @@ public final class NoteStore {
             to = 1
         }
         if to < 2 {
-            try exec("CREATE TABLE workspaces(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, spec TEXT NOT NULL)")
-            try exec("CREATE TABLE actions(id TEXT PRIMARY KEY, name TEXT NOT NULL, group_id TEXT, sort INTEGER NOT NULL DEFAULT 0, spec TEXT NOT NULL, icon TEXT)")
-            try exec("CREATE TABLE action_groups(id TEXT PRIMARY KEY, name TEXT NOT NULL, parent_id TEXT, sort INTEGER NOT NULL DEFAULT 0)")
+            try exec("CREATE TABLE IF NOT EXISTS workspaces(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, spec TEXT NOT NULL)")
+            try exec("CREATE TABLE IF NOT EXISTS actions(id TEXT PRIMARY KEY, name TEXT NOT NULL, group_id TEXT, sort INTEGER NOT NULL DEFAULT 0, spec TEXT NOT NULL, icon TEXT)")
+            try exec("CREATE TABLE IF NOT EXISTS action_groups(id TEXT PRIMARY KEY, name TEXT NOT NULL, parent_id TEXT, sort INTEGER NOT NULL DEFAULT 0)")
             try exec("""
-            CREATE TABLE runs(
+            CREATE TABLE IF NOT EXISTS runs(
                 id TEXT PRIMARY KEY,
                 action_id TEXT NOT NULL REFERENCES actions(id) ON DELETE CASCADE,
                 note_id TEXT,
@@ -158,12 +167,14 @@ public final class NoteStore {
             to = 2
         }
         if to < 3 {
-            try exec("ALTER TABLE notes ADD COLUMN synced_at REAL")
+            if !(try hasColumn("synced_at", in: "notes")) {
+                try exec("ALTER TABLE notes ADD COLUMN synced_at REAL")
+            }
             to = 3
         }
 
         if to != current {
-            try bindExec("INSERT INTO schema_migrations(version, applied_at) VALUES(?, ?)",
+            try bindExec("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)",
                          [.int(Int64(to)), .double(Date().timeIntervalSince1970)])
         }
     }
