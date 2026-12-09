@@ -120,6 +120,11 @@ struct WorkspacePicker: View {
 
 struct SettingsView: View {
     let storePath: String
+    let storeError: String?
+    let onRetryStore: (() -> Void)?
+    /// The model restarts the sync engine with the new config on save.
+    var onSaved: (() -> Void)?
+
     @State private var settings = AppSettings()
     @State private var timeoutIndex = 3
     @State private var serverURL = ""
@@ -132,10 +137,15 @@ struct SettingsView: View {
 
     @State private var bearerToken = ""
 
-    init(store: NoteStore, onSaved: (() -> Void)? = nil) {
-        self.storePath = store.path
+    init(storePath: String,
+         storeError: String? = nil,
+         onRetryStore: (() -> Void)? = nil,
+         onSaved: (() -> Void)? = nil) {
+        self.storePath = storePath
+        self.storeError = storeError
+        self.onRetryStore = onRetryStore
         self.onSaved = onSaved
-        let loaded = NoteStore.loadSettings(path: store.path)
+        let loaded = NoteStore.loadSettings(path: storePath)
         _settings = State(initialValue: loaded)
         _timeoutIndex = State(initialValue: Self.timeoutChoices
             .firstIndex { $0 == loaded.newNoteAfterSeconds } ?? 3)
@@ -144,8 +154,24 @@ struct SettingsView: View {
         _bearerToken = State(initialValue: loaded.syncToken ?? "")
     }
 
+    init(store: NoteStore, onSaved: (() -> Void)? = nil) {
+        self.init(storePath: store.path, storeError: nil, onRetryStore: nil, onSaved: onSaved)
+    }
+
     var body: some View {
         Form {
+            if let storeError {
+                Section("Store") {
+                    Text(storeError)
+                        .font(.caption)
+                        .foregroundColor(.red)
+                    if let onRetryStore {
+                        Button("Retry Store") {
+                            onRetryStore()
+                        }
+                    }
+                }
+            }
             Section("New note after") {
                 Picker("Create a new note after", selection: $timeoutIndex) {
                     ForEach(0..<Self.timeoutLabels.count, id: \.self) { i in
@@ -175,9 +201,6 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .onDisappear { persist() }
     }
-
-    /// The model restarts the sync engine with the new config on save.
-    var onSaved: (() -> Void)?
 
     private func persist() {
         settings.newNoteAfterSeconds = Self.timeoutChoices[timeoutIndex]

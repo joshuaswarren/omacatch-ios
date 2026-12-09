@@ -246,7 +246,21 @@ struct CaptureEditorView: View {
 
                 }
             } else {
-                Text("Store unavailable").foregroundColor(.secondary)
+                VStack(spacing: 12) {
+                    Text("Store unavailable").foregroundColor(.secondary)
+                    if let error = model.storeError {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                    }
+                    Button("Retry Store") {
+                        model.retryStore()
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .padding()
             }
         }
     }

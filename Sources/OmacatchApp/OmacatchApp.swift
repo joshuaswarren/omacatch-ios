@@ -32,7 +32,9 @@ struct OmacatchApp: App {
 
 @MainActor
 final class AppModel: ObservableObject {
+    let storePath: String
     @Published var store: NoteStore?
+    @Published var storeError: String?
     @Published var capture: CaptureSession?
     @Published var searchSeed = ""
     /// Set when a URL command lands; RootView reacts (pane switch).
@@ -52,31 +54,58 @@ final class AppModel: ObservableObject {
     /// Coalescer handle for derived data; content never waits on it.
     private var coalescer: DerivedDataCoalescer?
 
-    init() {
-        // The session binds at init, not onAppear: the focused compose
-        // editor is inside the first rendered frame — no "Store
+    static func defaultStorePath() -> String {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory,
+                                           in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+        return dir.appendingPathComponent("omacatch/store.sqlite").path
+    }
+
+    init(storePath: String = AppModel.defaultStorePath()) {
+        self.storePath = storePath
+        // The store and session bind at init, not onAppear: the focused
+        // compose editor is inside the first rendered frame — no "Store
         // unavailable" paint, no second pass to attach the keyboard.
         openCapture()
     }
 
-    func openCapture() {
-        if store == nil {
-            let dir = FileManager.default.urls(for: .applicationSupportDirectory,
-                                               in: .userDomainMask).first!
-            store = try? NoteStore(path: dir.appendingPathComponent("omacatch/store.sqlite").path)
-            if let store {
-                coalescer = DerivedDataCoalescer(store: store,
-                                                 index: searchIndex)
-            }
+    @discardableResult
+    func openStore() -> Bool {
+        if store != nil {
+            storeError = nil
+            return true
         }
-        if capture == nil, let store {
-            settings = NoteStore.loadSettings(path: store.path)
-            // A bundled sync-bootstrap.json provisions URL + token with
-            // zero typing; gitignored so secrets never land in git.
-            if SyncBootstrap.applyBundled(storePath: store.path,
-                                          bundle: .module) {
-                settings = NoteStore.loadSettings(path: store.path)
-            }
+        do {
+            let opened = try NoteStore(path: storePath)
+            store = opened
+            coalescer = DerivedDataCoalescer(store: opened, index: searchIndex)
+            storeError = nil
+            return true
+        } catch {
+            store = nil
+            coalescer = nil
+            storeError = String(describing: error)
+            return false
+        }
+    }
+
+    func retryStore() {
+        liveSync?.stop()
+        liveSync = nil
+        store = nil
+        coalescer = nil
+        capture = nil
+        storeError = nil
+        openCapture()
+    }
+
+    func openCapture() {
+        // A bundled sync-bootstrap.json provisions URL + token with
+        // zero typing; gitignored so secrets never land in git.
+        _ = SyncBootstrap.applyBundled(storePath: storePath, bundle: .module)
+        settings = NoteStore.loadSettings(path: storePath)
+        guard openStore(), let store else { return }
+        if capture == nil {
             // Populate lastOpen from the newest inbox note — a LIMIT 1
             // read, never the whole list (10k rows ~ tens of ms).
             if lastOpen == nil,
@@ -108,6 +137,7 @@ final class AppModel: ObservableObject {
     /// (Re)configure the sync engine from the current settings. Called on
     /// launch and whenever the settings screen saves.
     func restartSync() {
+        settings = NoteStore.loadSettings(path: storePath)
         liveSync?.stop()
         liveSync = nil
         guard let store, let urlString = settings.syncServerURL,

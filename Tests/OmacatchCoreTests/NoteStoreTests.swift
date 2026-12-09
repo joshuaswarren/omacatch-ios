@@ -467,3 +467,90 @@ final class SyncBootstrapTests: XCTestCase {
         XCTAssertNil(NoteStore.loadSettings(path: storePath).syncToken)
     }
 }
+
+final class MigrationIdempotencyTests: XCTestCase {
+    private func tempPath(_ label: String) -> String {
+        return NSTemporaryDirectory() + "omacatch-mig-\(label)-"
+            + UUID().uuidString + "/store.sqlite"
+    }
+
+    func testReMigrationWithClearedSchemaMigrationsPreservesData() throws {
+        let path = tempPath("cleared")
+        do {
+            let store = try NoteStore(path: path)
+            try store.createNote(id: "n1")
+            try store.commitKeystroke(noteID: "n1", content: "survives remigration")
+            try store.reindex(noteID: "n1", content: "survives remigration")
+            try store.addTag("keep", to: "n1")
+            try store.saveWorkspace(name: "desk",
+                                    filter: WorkspaceFilter(folder: 0))
+            // Simulate a pre-existing DB whose schema_migrations was never recorded.
+            try store.bindExec("DELETE FROM schema_migrations", [])
+        }
+        // Reopening must re-run v1, v2, v3 idempotently without throwing.
+        let reopened = try NoteStore(path: path)
+        XCTAssertEqual(try reopened.scalar("SELECT MAX(version) FROM schema_migrations"), "3")
+        XCTAssertEqual(try reopened.note(id: "n1")?.content, "survives remigration")
+        XCTAssertEqual(try reopened.tags(of: "n1"), ["keep"])
+        XCTAssertEqual(try reopened.workspaces().map(\.name), ["desk"])
+        XCTAssertEqual(try reopened.search("remigration").map(\.id), ["n1"])
+        _ = try reopened.sweepEmptyNotes()
+    }
+
+    func testMigrationAtVersion2WithSyncedAtAlreadyPresent() throws {
+        let path = tempPath("v2-synced-at")
+        do {
+            let store = try NoteStore(path: path)
+            try store.createNote(id: "n2")
+            try store.commitKeystroke(noteID: "n2", content: "already has synced_at")
+            // Roll back schema_migrations to 2 while synced_at remains on notes.
+            try store.bindExec("DELETE FROM schema_migrations", [])
+            try store.bindExec(
+                "INSERT INTO schema_migrations(version, applied_at) VALUES(2, 0)", [])
+        }
+        let reopened = try NoteStore(path: path)
+        XCTAssertEqual(try reopened.scalar("SELECT MAX(version) FROM schema_migrations"), "3")
+        XCTAssertEqual(try reopened.note(id: "n2")?.content, "already has synced_at")
+        _ = try reopened.sweepEmptyNotes()
+    }
+
+    func testPartialSchemaRecoveryRecreatesMissingTablesAndSyncedAt() throws {
+        let path = tempPath("partial")
+        do {
+            let store = try NoteStore(path: path)
+            try store.createNote(id: "n3")
+            try store.commitKeystroke(noteID: "n3", content: "partial recovery")
+            // Leave v1 + workspaces intact, drop remaining v2 tables and synced_at,
+            // and reset schema_migrations to 0 to simulate an interrupted migration.
+            try store.bindExec("DROP TABLE runs", [])
+            try store.bindExec("DROP TABLE actions", [])
+            try store.bindExec("DROP TABLE action_groups", [])
+            try store.bindExec("DROP INDEX idx_notes_folder", [])
+            try store.bindExec("ALTER TABLE notes DROP COLUMN synced_at", [])
+            try store.bindExec("DELETE FROM schema_migrations", [])
+        }
+        let reopened = try NoteStore(path: path)
+        XCTAssertEqual(try reopened.scalar("SELECT MAX(version) FROM schema_migrations"), "3")
+        XCTAssertEqual(try reopened.note(id: "n3")?.content, "partial recovery")
+        // Verify recreated v2 tables and v3 synced_at column are usable.
+        try reopened.saveAction(id: "a1", name: "copy",
+                                spec: ActionSpec(steps: [ActionStep(kind: "copy")]))
+        _ = try reopened.sweepEmptyNotes()
+    }
+
+    func testSettingsWorksWithoutSQLiteFile() {
+        let path = tempPath("settings-only")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path))
+        let saved = AppSettings(newNoteAfterSeconds: 900,
+                                editorFontSize: 19,
+                                lineSpacing: 6,
+                                editorMargins: 12,
+                                syncServerURL: "http://100.75.160.6:8791")
+        NoteStore.saveSettings(saved, path: path)
+        let loaded = NoteStore.loadSettings(path: path)
+        XCTAssertEqual(loaded.newNoteAfterSeconds, 900)
+        XCTAssertEqual(loaded.editorFontSize, 19)
+        XCTAssertEqual(loaded.syncServerURL, "http://100.75.160.6:8791")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path))
+    }
+}
